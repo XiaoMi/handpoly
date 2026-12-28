@@ -1,0 +1,32 @@
+---
+/* Decorative timing traces for the four UARTs, not live telemetry. */
+const signals = [
+	'M86 0h28v16h9V0h9v16h27V0h9v16h9V0h64v16h36V0h9v16h9V0h18v16h9V0h78',
+	'M86 0h62v16h24V0h8v16h8V0h8v16h8V0h8v16h8V0h40v16h8V0h32v16h8V0h92',
+	'M86 0h14v16h22V0h11v16h55V0h94v16h11V0h11v16h22V0h11v16h11V0h52',
+	'M86 0h102v16h14V0h7v16h7V0h7v16h28V0h7v16h7V0h42v16h28V0h7v16h7V0h51',
+];
+---
+<svg viewBox="0 0 400 166" fill="none" aria-hidden="true">
+	<defs>
+		<pattern id="timing-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+			<path d="M0 20V0H20" stroke="#20394b" />
+		</pattern>
+	</defs>
+	<rect x="85" width="315" height="166" fill="url(#timing-grid)"/>
+	{signals.map((signal, i) => (
+		<g transform={`translate(0 ${15 + i * 40})`}>
+			<text x="0" y="12">serial:{i}</text>
+			<path d={signal} stroke="currentColor" stroke-width="1.25"/>
+		</g>
+	))}
+	<path class="cursor" d="M85 0V166" stroke="currentColor" />
+</svg>
+<style>
+	svg { width: 100%; margin-top: 2.25rem; color: var(--accent); mask-image: linear-gradient(90deg, black 65%, transparent); }
+	text { font: 500 13px var(--font-mono); fill: var(--text-dim); }
+	g path { opacity: .6; }
+	.cursor { animation: sweep 7s infinite linear; }
+	@keyframes sweep { from { opacity: 0; } 10%, 75% { opacity: .65; } to { transform: translateX(315px); opacity: 0; } }
+	@media (max-width: 57rem) { svg { display: none; } }
+</style>

@@ -1,0 +1,11 @@
+---
+import LandingPage from '../components/LandingPage.astro';
+import Landing from '../layouts/Landing.astro';
+import { copy } from '../i18n/landing';
+
+const t = copy.en;
+---
+
+<Landing locale="en" title={t.meta.title} description={t.meta.description}>
+	<LandingPage locale="en" />
+</Landing>

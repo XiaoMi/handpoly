@@ -1,0 +1,15 @@
+---
+import logo from '../assets/logo.svg';
+
+interface Props { href?: string; size?: number }
+const { href = Astro.locals.starlightRoute.siteTitleHref, size = 32 } = Astro.props;
+---
+
+<a class="brand" href={href} translate="no">
+	<img src={logo.src} alt="" width={size} height={size} />
+	<span>HAND<span class="poly">Poly</span></span>
+</a>
+
+<style>
+	.poly { color: var(--sl-color-text-accent, var(--accent)); }
+</style>

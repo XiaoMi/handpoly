@@ -1,0 +1,161 @@
+---
+import { repoUrl } from '../../site.config.mjs';
+import { localized, url } from '../consts';
+import { copy, type Locale } from '../i18n/landing';
+import BoardDiagram from './BoardDiagram.astro';
+import BoardPreview from './BoardPreview.astro';
+import HeroBoard from './HeroBoard.astro';
+import HeroTopology from './HeroTopology.astro';
+import SerialTraces from './SerialTraces.astro';
+import Icon from './Icon.astro';
+import Terminal from './Terminal.astro';
+import CopyButton from './CopyButton.astro';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = copy[locale];
+const start = localized(locale, '/docs/getting-started/');
+const reasons = ['plug', 'reset', 'settings', 'power'] as const;
+const hardware = localized(locale, '/docs/hardware/');
+const boards = [
+	{
+		chip: 'RP2354B', port: 'USB-C', anchor: 'handpoly',
+		src: url('/images/hand-concept.webp?v=handpoly'), ...t.hardware.handpoly,
+	},
+	{
+		name: 'Raspberry Pi Pico 2', chip: 'RP2350', port: 'Micro USB', anchor: 'raspberry-pi-pico-2',
+		src: url('/images/pico-2.webp'), ...t.hardware.pico2,
+	},
+];
+const featureDocs = {
+	multiplex: 'guides/channel-multiplexing',
+	lease: 'guides/port-leasing',
+	package: 'getting-started/publish-plugin',
+	program: 'hardware',
+	agent: 'reference/cli',
+	identity: 'getting-started/connect',
+};
+---
+
+<section class="hero">
+	<div class="container">
+		<div class="hero__main">
+			<div class="intro">
+				<p class="eyebrow">{t.hero.eyebrow}</p>
+				<h1>{t.hero.title}<br /><span>{t.hero.emphasis}</span></h1>
+				<p class="hero__lead">{t.hero.subtitle}</p>
+				<div class="actions">
+					<a class="btn btn--primary" href={start}>{t.hero.primary}<Icon name="arrow" size={20} /></a>
+					<a class="btn" href={repoUrl} rel="noopener"><Icon name="github" size={20} />{t.hero.secondary}</a>
+				</div>
+				<ul class="platforms">
+					<li><Icon name="monitor" size={16} />Linux · Windows · macOS</li>
+					<li><Icon name="license" size={16} />Apache-2.0</li>
+				</ul>
+			</div>
+			<HeroBoard locale={locale} board={boards[0]} />
+		</div>
+		<p class="hero__note">
+			<strong translate="no">HAND<span>Poly</span></strong>{locale === 'zh-cn' ? (
+				<>（Hardware Automation aNd Debugger）在下文及代码仓库中<span>简称为 <strong>HAND</strong></span><span>（CLI 命令为 <code>hand</code>）。</span></>
+			) : (
+				<> (Hardware Automation aNd Debugger) is abbreviated as <strong>HAND</strong> below and in the code repositories <span>(CLI command: <code>hand</code>).</span></>
+			)}
+		</p>
+		<HeroTopology locale={locale} />
+	</div>
+</section>
+
+<section class="section" id="why">
+	<div class="container why">
+		<div class="section__head">
+			<h2>{t.why.title}</h2>
+			<p>{t.why.lead}</p>
+			<SerialTraces />
+		</div>
+		<div class="reasons">
+			{t.why.items.map((item, index) => (
+				<article>
+					<Icon name={reasons[index]} size={22} />
+					<div><h3>{item.title}</h3><p>{item.body}</p></div>
+				</article>
+			))}
+		</div>
+	</div>
+</section>
+
+<section class="section" id="features">
+	<div class="container">
+		<div class="section__head">
+			<p class="kicker">{t.nav.features}</p>
+			<h2>{t.features.title}</h2>
+		</div>
+		<div class="cards">
+			{t.features.items.map((item) => (
+				<article class="card">
+					<Icon name={item.icon} size={26} />
+					<h3>
+						<a href={localized(locale, `/docs/${featureDocs[item.icon]}/`)}>
+							{item.title}<Icon name="diagonal" size={17} />
+						</a>
+					</h3>
+					<p>{item.body}</p>
+				</article>
+			))}
+		</div>
+	</div>
+</section>
+
+<section class="section" id="hardware">
+	<div class="container">
+		<div class="section__head">
+			<h2>{t.hardware.title}</h2>
+			<p>{t.hardware.lead}</p>
+			<a class="text-link" href={hardware}>{t.hardware.link}<Icon name="arrow" size={18} /></a>
+		</div>
+		<div class="boards">
+			{boards.map((board) => (
+				<article class="board" id={board.anchor}>
+					<a class="board__image" href={board.src} aria-label={board.enlarge} aria-haspopup="dialog" data-zoom={board.name}>
+						<img src={board.src} alt={board.alt} width="1980" height="1410" loading="lazy" decoding="async" />
+						<span class="board__spec"><Icon name="chip" size={17} />{board.chip}<span>{board.port}</span></span>
+						<Icon name="expand" size={20} />
+					</a>
+					<div class="board__info">
+						<h3><a href={hardware + '#' + board.anchor}>{board.name}<Icon name="arrow" size={22} /></a></h3>
+						<p>{board.description}</p>
+					</div>
+				</article>
+			))}
+		</div>
+		<BoardDiagram locale={locale} />
+	</div>
+</section>
+<BoardPreview locale={locale} />
+
+<section class="section" id="quickstart">
+	<div class="container">
+		<div class="section__head">
+			<p class="kicker">{t.nav.quickstart}</p>
+			<h2>{t.quickstart.title}</h2>
+			<p>{t.quickstart.lead}</p>
+			<a class="text-link" href={start}>{t.quickstart.link}<Icon name="arrow" size={18} /></a>
+		</div>
+		<Terminal locale={locale} />
+	</div>
+</section>
+
+<section class="container agent">
+	<div>
+		<h2>{t.agent.title}</h2>
+		<p>{t.agent.body}</p>
+		<div class="actions">
+			<a class="text-link" href={localized(locale, '/docs/reference/cli/')}>{t.agent.link}<Icon name="arrow" size={18} /></a>
+			<a class="text-link" href={url('/llms.txt')}>llms.txt<Icon name="diagonal" size={16} /></a>
+		</div>
+	</div>
+	<div class="command">
+		<code>hand --skill</code>
+		<CopyButton locale={locale} code="hand --skill" />
+	</div>
+</section>

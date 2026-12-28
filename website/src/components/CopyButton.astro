@@ -1,0 +1,52 @@
+---
+import { copy, type Locale } from '../i18n/landing';
+import Icon from './Icon.astro';
+
+interface Props { locale: Locale; code: string }
+const { locale, code } = Astro.props;
+const t = copy[locale].copy;
+---
+<button type="button" class="copy" data-copy={code} data-done={t.done} data-error={t.error} hidden>
+	<Icon name="copy" size={16} /><Icon name="check" size={16} /><span aria-live="polite">{t.idle}</span>
+</button>
+
+<script>
+	for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-copy]')) {
+		const text = button.querySelector('span')!;
+		const idle = text.textContent;
+		let timer: number;
+		button.hidden = false;
+		button.addEventListener('click', async () => {
+			window.clearTimeout(timer);
+			try {
+				await navigator.clipboard.writeText(button.dataset.copy!);
+				text.textContent = button.dataset.done!;
+				button.classList.add('success');
+			} catch {
+				text.textContent = button.dataset.error!;
+			}
+			timer = window.setTimeout(() => {
+				text.textContent = idle;
+				button.classList.remove('success');
+			}, 2200);
+		});
+	}
+</script>
+<style>
+	button:not([hidden]) {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: .45rem;
+		padding: .5rem .625rem;
+		color: var(--text-muted);
+		background: transparent;
+		border: 1px solid var(--line-strong);
+		border-radius: .45rem;
+		font: 500 .8125rem/1.25 var(--font-sans);
+		cursor: pointer;
+	}
+	button:hover { color: var(--text); border-color: var(--accent); }
+	button.success { color: var(--green); }
+	button:not(.success) :global(svg:nth-child(2)), button.success :global(svg:first-child) { display: none; }
+</style>

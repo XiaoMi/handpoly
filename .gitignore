@@ -17,3 +17,9 @@
 .idea/
 .vscode/
 /stage/
+
+# Site: dependencies, build output, and the CLI reference page generated from the skill manual.
+/website/node_modules/
+/website/dist/
+/website/.astro/
+/website/src/content/docs/docs/reference/cli.md

@@ -1,0 +1,74 @@
+---
+import { localized, url } from '../consts';
+import { copy, type Locale } from '../i18n/landing';
+import { repoUrl } from '../../site.config.mjs';
+import Brand from './Brand.astro';
+import Icon from './Icon.astro';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = copy[locale].nav;
+const sections = ['why', 'features', 'hardware', 'quickstart'] as const;
+const languages = [
+	{ id: 'en', label: 'English', href: url('/') },
+	{ id: 'zh-cn', label: '简体中文', href: url('/zh-cn/') },
+];
+---
+
+<a href="#main" class="skip">{t.skip}</a>
+<header class="site-header">
+	<div class="container site-header__inner">
+		<Brand href={localized(locale, '/')} size={33} />
+		<nav class="nav" aria-label={t.menu}>
+			<details class="navigation">
+				<summary aria-label={t.menu}><Icon name="menu" /></summary>
+				<div class="nav__links">
+					{sections.map((id) => <a href={`#${id}`}>{t[id]}</a>)}
+					<a href={localized(locale, '/docs/')}>{t.docs}<Icon name="diagonal" size={15} /></a>
+				</div>
+			</details>
+			<details class="language">
+				<summary><Icon name="globe" size={18} />{locale === 'en' ? 'English' : '简体中文'}<Icon name="chevron" size={14} /></summary>
+				<div class="language__list">
+					{languages.map(({ id, href, label }) => (
+						<a href={href} lang={id} hreflang={id} aria-current={id === locale ? 'page' : undefined}>
+							{label}{id === locale && <Icon name="check" size={16} />}
+						</a>
+					))}
+				</div>
+			</details>
+			<a class="nav__repo" href={repoUrl} rel="noopener" aria-label={t.github}><Icon name="github" size={22} /></a>
+		</nav>
+	</div>
+</header>
+<noscript><style is:inline>.navigation summary { display: flex; }</style></noscript>
+
+<script>
+	const nav = document.querySelector<HTMLDetailsElement>('.navigation')!;
+	const languages = document.querySelector<HTMLDetailsElement>('.language')!;
+	const compact = matchMedia('(max-width: 61rem)');
+	const syncMenu = () => { nav.open = !compact.matches; };
+	syncMenu();
+	compact.addEventListener('change', syncMenu);
+	for (const menu of [nav, languages]) {
+		const closable = () => menu.open && (menu === languages || compact.matches);
+		document.addEventListener('click', (event) => {
+			const target = event.target as Element;
+			if (closable() && (!menu.contains(target) || target.closest('a'))) menu.open = false;
+		});
+		document.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape' && closable()) {
+				menu.open = false;
+				menu.querySelector('summary')!.focus();
+			}
+		});
+		menu.addEventListener('focusout', (event) => {
+			if (closable() && event.relatedTarget && !menu.contains(event.relatedTarget as Node)) menu.open = false;
+		});
+	}
+	const localizeHash = () => {
+		for (const link of languages.querySelectorAll('a')) link.hash = location.hash;
+	};
+	localizeHash();
+	window.addEventListener('hashchange', localizeHash);
+</script>

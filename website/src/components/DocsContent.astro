@@ -1,0 +1,14 @@
+---
+import MarkdownContent from '@astrojs/starlight/components/MarkdownContent.astro';
+import BoardDiagram from './BoardDiagram.astro';
+
+const { entry, locale } = Astro.locals.starlightRoute;
+const hardware = entry.id === 'docs/hardware' || entry.id === 'zh-cn/docs/hardware';
+---
+
+{hardware && (
+	<div style="margin-bottom: 1.5rem">
+		<BoardDiagram locale={locale === 'zh-cn' ? 'zh-cn' : 'en'} />
+	</div>
+)}
+<MarkdownContent><slot /></MarkdownContent>

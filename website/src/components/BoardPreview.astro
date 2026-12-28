@@ -1,0 +1,96 @@
+---
+import { copy, type Locale } from '../i18n/landing';
+
+interface Props { locale: Locale }
+const { close, zoom } = copy[Astro.props.locale].hardware;
+---
+<dialog id="board-detail" aria-labelledby="board-name">
+	<form method="dialog">
+		<strong id="board-name"></strong>
+		<button type="button" aria-label={zoom} aria-pressed="false">
+			<svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true">
+				<circle cx="10" cy="10" r="7.5" />
+				<path d="m16 16 6 6M7 10h6" />
+				<path d="M10 7v6" />
+			</svg>
+		</button>
+		<button aria-label={close}>×</button>
+	</form>
+	<div class="pan" tabindex="0"></div>
+</dialog>
+
+<script>
+	const dialog = document.querySelector<HTMLDialogElement>('#board-detail')!;
+	const title = dialog.querySelector('strong')!;
+	const zoom = dialog.querySelector<HTMLButtonElement>('[aria-pressed]')!;
+	const pan = dialog.querySelector<HTMLElement>('.pan')!;
+	const image = new Image(1980, 1410);
+	image.alt = '';
+	pan.append(image);
+
+	function toggleZoom(x = 0.5, y = 0.5) {
+		const enlarged = pan.classList.toggle('enlarged');
+		zoom.setAttribute('aria-pressed', String(enlarged));
+		pan.scrollLeft = x * pan.scrollWidth - pan.clientWidth / 2;
+		pan.scrollTop = y * pan.scrollHeight - pan.clientHeight / 2;
+	}
+	zoom.addEventListener('click', () => toggleZoom());
+	image.addEventListener('click', (event) => {
+		toggleZoom(event.offsetX / image.width, event.offsetY / image.height);
+	});
+	dialog.addEventListener('close', () => {
+		pan.classList.remove('enlarged');
+		zoom.setAttribute('aria-pressed', 'false');
+	});
+	for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-zoom]')) {
+		link.addEventListener('click', (event) => {
+			if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !dialog.showModal) return;
+			event.preventDefault();
+			title.textContent = link.dataset.zoom!;
+			image.src = link.href;
+			dialog.showModal();
+		});
+	}
+	dialog.addEventListener('click', (event) => {
+		if (event.target === dialog) dialog.close();
+	});
+</script>
+
+<style>
+	:global(html:has(#board-detail[open])) { overflow: hidden; }
+	dialog {
+		padding: 0;
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius);
+		background: radial-gradient(ellipse, #153347, var(--bg) 80%);
+		width: min(96vw, 1230px, 128dvh - 5rem);
+		max-width: none;
+		color: var(--text);
+	}
+	dialog::backdrop { background: #03070ce0; backdrop-filter: blur(8px); }
+	form {
+		padding: .625rem .75rem 0 1rem;
+		display: flex;
+		align-items: center;
+		gap: .5rem;
+	}
+	strong { margin-right: auto; font: 550 1rem/1.25 var(--font-display); }
+	button {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 2.5rem;
+		height: 2.5rem;
+		border-radius: 50%;
+		border: 1px solid var(--line-strong);
+		color: var(--text);
+		font-size: 1.5rem;
+		background: var(--surface);
+		cursor: pointer;
+	}
+	button:hover, [aria-pressed="true"] { color: var(--accent); }
+	[aria-pressed="true"] path:last-child { display: none; }
+	.pan { overflow: auto; max-height: calc(92dvh - 3.5rem); scrollbar-width: thin; overscroll-behavior: contain; }
+	.pan :global(img) { width: 100%; max-width: none; height: auto; cursor: zoom-in; }
+	.pan.enlarged :global(img) { width: clamp(48rem, 200%, 1980px); cursor: zoom-out; }
+</style>
