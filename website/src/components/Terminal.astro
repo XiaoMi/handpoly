@@ -1,0 +1,102 @@
+---
+import { Code } from 'astro:components';
+import { copy, type Locale } from '../i18n/landing';
+import CopyButton from './CopyButton.astro';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = copy[locale].quickstart;
+const commands = [
+	'cargo install --path host/crates/hand --locked',
+	'hand device list',
+	'hand plugin check .hand/plugin.json\nhand device setup --device 05B8FFD649769855',
+	'hand call power_on\nhand download build/firmware.elf --target swd\nhand channel read serial:0 --tail 8k',
+];
+---
+<ol class="steps">
+	{t.steps.map(([title, hint], index) => (
+		<li>
+			<div class="step">
+				<h3>{title}</h3><p>{hint}</p>
+			</div>
+			<figure class="terminal">
+				<figcaption>
+					<span><i></i><i></i><i></i>shell</span>
+					<CopyButton locale={locale} code={commands[index]} />
+				</figcaption>
+				<Code code={commands[index]} lang="bash" theme="github-dark-default" />
+			</figure>
+		</li>
+	))}
+</ol>
+<style>
+	.steps { counter-reset: step; }
+	.steps li {
+		display: grid;
+		position: relative;
+		grid-template-columns: 4fr 6fr;
+		gap: 8%;
+		padding: 0 0 2rem 3.75rem;
+		counter-increment: step;
+	}
+	.steps li:last-child { padding-bottom: 0; }
+	.steps li::before {
+		content: counter(step, decimal-leading-zero);
+		position: absolute;
+		inset: 0 auto auto 0;
+		width: 2.25rem;
+		height: 2.25rem;
+		display: grid;
+		place-items: center;
+		font: 500 .875rem var(--font-mono);
+		color: var(--accent);
+		border: 1px solid #265462;
+		border-radius: 50%;
+		background: #0a222c;
+	}
+	.steps li:not(:last-child)::after {
+		content: '';
+		position: absolute;
+		inset: 2.25rem auto 0 1.125rem;
+		border-left: 1px dashed #2a5362;
+	}
+	.step { padding-top: .3rem; }
+	.terminal {
+		align-self: start;
+		min-width: 0;
+		border: 1px solid var(--line-strong);
+		border-radius: .75rem;
+		background: var(--code-bg);
+		overflow: hidden;
+	}
+	figcaption, figcaption span { display: flex; align-items: center; }
+	figcaption {
+		justify-content: space-between;
+		padding: .4rem .75rem .4rem 1.125rem;
+		min-height: 3rem;
+		border-bottom: 1px solid var(--line);
+		background: var(--surface);
+		color: var(--text-muted);
+		font: 500 .8125rem var(--font-mono);
+	}
+	i { width: .5rem; height: .5rem; background: #425269; border-radius: 50%; margin-right: .375rem; }
+	i:last-child { background: var(--accent); margin-right: 1rem; }
+	.terminal :global(pre) {
+		margin: 0;
+		padding: 1.125rem;
+		background: transparent !important;
+		font: 500 .875rem/1.75 var(--font-mono);
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+	.terminal :global(code) { font: inherit; }
+	@media (max-width: 56rem) {
+		.steps li { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-left: 3rem; }
+	}
+	@media (max-width: 33rem) {
+		.steps li { padding-left: 0; }
+		.steps li:not(:last-child)::after { display: none; }
+		.step h3 { padding-left: 3rem; }
+		.terminal :global(pre) { padding: 1rem; font-size: .8125rem; }
+	}
+</style>

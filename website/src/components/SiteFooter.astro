@@ -1,0 +1,30 @@
+---
+import { localized } from '../consts';
+import Brand from './Brand.astro';
+import { copy, type Locale } from '../i18n/landing';
+import { repoUrl } from '../../site.config.mjs';
+import Icon from './Icon.astro';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = copy[locale].footer;
+const targets: Record<string, string> = {
+	docs: localized(locale, '/docs/'),
+	repo: repoUrl,
+	'repo-doc-hardware': `${repoUrl}/blob/main/doc/hardware.md`,
+	'repo-license': `${repoUrl}/blob/main/LICENSE`,
+	'repo-notice': `${repoUrl}/blob/main/NOTICE`,
+};
+---
+<footer class="site-footer">
+	<div class="container">
+		<div class="footer__row">
+			<Brand href={localized(locale, '/')} size={28} />
+			<nav>
+				{t.links.map((link) => <a href={targets[link.href]} rel="noopener">{link.label}</a>)}
+			</nav>
+			<a class="to-top" href="#main" aria-label={t.top}><Icon name="up" size={18} /></a>
+		</div>
+		<div class="footer__row"><span>{t.tagline}</span><span>{t.license} {t.copyright}</span></div>
+	</div>
+</footer>
