@@ -8,6 +8,10 @@ sidebar:
 
 ## HANDPoly
 
+:::note[官方硬件即将开源]
+HANDPoly 官方硬件板即将开源，硬件设计资料与后续发布信息请关注 [HAND 代码仓库](%REPO%)。
+:::
+
 HANDPoly（`hand_rp2354b`）通过 USB-C 接入宿主机。板载 USB 2.0 高速集线器（`CUB2041`）提供控制链路、USB 烧录通路、四路串口和 SWD 调试器。
 
 | 子系统 | 板载资源 | 控制方式 |
