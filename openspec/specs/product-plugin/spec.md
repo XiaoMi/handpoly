@@ -1558,13 +1558,11 @@ last 1 MiB of each stream.
 ### Requirement: A programmer that fails is reported with its status
 
 A child that cannot be started SHALL fail as `config-invalid` naming the requested
-program, the selected path when one was resolved, and the startup reason. A child that
-exits non-zero, or on Unix dies of a signal, SHALL fail as `device-provision-failed`
-naming its status and including the kept last 2000 bytes of each non-empty stream,
-and no post-hook SHALL run. A child that exits `0` while a declared `success` stream
-does not carry its evidence SHALL fail the same way, naming the target, the stream and
-the text sought. Neither a startup failure nor a child failure SHALL retry another tool
-candidate.
+program, selected path when resolved, and startup reason. A child exiting non-zero,
+or on Unix dying of a signal, SHALL fail as `device-provision-failed` naming its
+status and including the kept last 2000 bytes of each non-empty stream, and no
+post-hook SHALL run. Missing `success` evidence at exit `0` SHALL fail the same way.
+Neither startup nor child failure SHALL retry another tool candidate.
 
 #### Scenario: A failing programmer is reported
 
@@ -2450,55 +2448,19 @@ back or the host's configuration, and send nothing when the held digest matches 
 - **WHEN** the published script section is byte-identical to what the session's last delivery recorded
 - **THEN** no reset and no script are sent, and the VM state the earlier delivery built survives
 
-### Requirement: A target's success evidence is judged in the tail of the stream it names
+### Requirement: A target's success evidence declaration is validated
 
-A target MAY declare `success`, an object that carries at least one of `stdout` and `stderr`, each
-a non-empty, non-blank string. An absent `success` SHALL mean the target is not verified and the
-exit status remains the only fact that decides its run. A `success` that is present and is not an
-object - including an explicit `null` - SHALL fail as `config-invalid` naming the document and the
-target; so SHALL an object that names neither stream, one whose member is not a string, and one
-whose member is empty or all ASCII whitespace. A member whose UTF-8 byte length exceeds the 1 KiB
-tail window the run searches SHALL also fail as `config-invalid` naming the document, the target
-and the member, because no run could ever carry it in that window.
-
-A run SHALL count as a success only when the programmer exited `0` **and** every declared stream
-carries its text in the last 1 KiB of that stream's captured output. The match SHALL be a literal,
-case-sensitive substring of the captured bytes: no pattern, no case folding and no normalization
-of line endings. A declared stream that does not carry its text SHALL fail as
-`device-provision-failed`, naming the target, the stream, the text sought and the exit status
-`0`, and quoting the kept last 2000 bytes of each non-empty stream; no post-hook SHALL run. A
-stream that a target does not declare SHALL NOT be consulted, and the two streams SHALL NOT be
-interchangeable.
-
-#### Scenario: The evidence is the programmer's last word
-
-- **WHEN** the programmer exits `0` and its stdout ends with the declared `successfully!` inside the last 1 KiB
-- **THEN** the download succeeds and reports the same eleven members as an unverified target
-
-#### Scenario: A verdict buried under later output is not credited
-
-- **WHEN** the programmer prints the declared text and then prints more than 1 KiB of further output before exiting `0`
-- **THEN** the download fails as `device-provision-failed`, because the rule is what the programmer finished saying
-
-#### Scenario: An exit `0` without the evidence fails
-
-- **WHEN** the programmer exits `0` printing `No uart device connected: g_uart_conn_state = 0` while `stdout` evidence `successfully!` is declared
-- **THEN** the download fails as `device-provision-failed` naming the target, `stdout`, the text sought and status `0`, quotes the programmer's output, and runs no post-hook
+A target MAY declare `success`, an object carrying at least one of `stdout` and
+`stderr`, each a non-empty, non-blank string. An absent `success` SHALL mean the
+target is unverified and exit status alone decides its run. A present `success`
+that is not an object (including `null`), names neither stream, or has a member
+that is not a string, empty or blank, or over 1 KiB in UTF-8 bytes SHALL fail as
+`config-invalid` naming document and target, and the member for member faults.
 
 #### Scenario: A target that declares no evidence is not compared
 
 - **WHEN** a target omits `success` and its programmer exits `0` with arbitrary output
 - **THEN** the download succeeds, because nothing was declared to compare
-
-#### Scenario: The two streams are not interchangeable
-
-- **WHEN** only `stdout` is declared and the programmer prints the text on stderr
-- **THEN** the download fails as `device-provision-failed`
-
-#### Scenario: A non-zero exit is never rescued by the evidence
-
-- **WHEN** the programmer exits non-zero after printing the declared evidence
-- **THEN** the download fails as `device-provision-failed` naming its status, because the evidence rule never masks a real failure
 
 #### Scenario: An empty text is refused rather than credited
 
@@ -2520,6 +2482,11 @@ interchangeable.
 - **WHEN** `success` carries a valid `stdout` and an unimplemented member such as `exit_codes`
 - **THEN** the document validates and that member has no effect
 
+#### Scenario: A text longer than the tail window is refused
+
+- **WHEN** `success.stdout` is longer than 1 KiB in UTF-8 bytes
+- **THEN** the document fails as `config-invalid` naming the document, the target and `stdout`, because no run could ever carry that text in the last 1 KiB
+
 #### Scenario: The evidence crosses the lease answer
 
 - **WHEN** a lease resolves a target that declares `success`
@@ -2530,7 +2497,47 @@ interchangeable.
 - **WHEN** the `channel.lend` answer carries `success` with neither `stdout` nor `stderr`, with a member that is empty or all ASCII whitespace, or with a member longer than the 1 KiB tail window
 - **THEN** `hand download` fails as `ipc-unavailable` naming the target, runs no hook or programmer, and releases the lease exactly once
 
-#### Scenario: A text longer than the tail window is refused
+#### Scenario: An evidence member that is not a string is refused
 
-- **WHEN** `success.stdout` is longer than 1 KiB in UTF-8 bytes
-- **THEN** the document fails as `config-invalid` naming the document, the target and `stdout`, because no run could ever carry that text in the last 1 KiB
+- **WHEN** `success.stdout` is a number or boolean rather than a string
+- **THEN** the document fails as `config-invalid` naming the document, the target and `stdout`
+
+### Requirement: A target's success evidence is judged in the tail of the stream it names
+
+A run SHALL count as a success only when the programmer exited `0` **and** every
+declared stream carries its text in the last 1 KiB of that stream's captured
+output, matched as a literal, case-sensitive byte substring. A declared stream
+without its text SHALL fail as `device-provision-failed` naming target, stream,
+text and status `0`, quoting each non-empty stream's kept last 2000 bytes, and run
+no post-hook. Undeclared streams SHALL NOT be consulted, nor streams interchanged.
+
+#### Scenario: The evidence is the programmer's last word
+
+- **WHEN** the programmer exits `0` and its stdout ends with the declared `successfully!` inside the last 1 KiB
+- **THEN** the download succeeds and reports the same eleven members as an unverified target
+
+#### Scenario: A verdict buried under later output is not credited
+
+- **WHEN** the programmer prints the declared text and then prints more than 1 KiB of further output before exiting `0`
+- **THEN** the download fails as `device-provision-failed`, because the rule is what the programmer finished saying
+
+#### Scenario: An exit `0` without the evidence fails
+
+- **WHEN** the programmer exits `0` printing `No uart device connected: g_uart_conn_state = 0` while `stdout` evidence `successfully!` is declared
+- **THEN** the download fails as `device-provision-failed` naming the target, `stdout`, the text sought and status `0`, quotes the programmer's output, and runs no post-hook
+
+#### Scenario: The two streams are not interchangeable
+
+- **WHEN** only `stdout` is declared and the programmer prints the text on stderr
+- **THEN** the download fails as `device-provision-failed`
+
+#### Scenario: A non-zero exit is never rescued by the evidence
+
+- **WHEN** the programmer exits non-zero after printing the declared evidence
+- **THEN** the download fails as `device-provision-failed` naming its status, because the evidence rule never masks a real failure
+
+#### Scenario: Evidence matching is literal and case-sensitive
+
+- **WHEN** `stdout` evidence `successfully!` is declared and the programmer prints `Successfully!` inside the last 1 KiB before exiting `0`
+- **THEN** the download fails as `device-provision-failed`, because matching applies no pattern, case folding or line-ending normalization
+
