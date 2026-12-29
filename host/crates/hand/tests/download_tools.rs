@@ -1018,7 +1018,8 @@ fn malformed_selected_bundle_is_not_replaced_by_a_working_path_tool() {
         .join("renamed-package")
         .join(native_filename("probe-rs"));
     fs::create_dir_all(malformed.parent().unwrap()).expect("create malformed bundle package");
-    fs::write(&malformed, b"not a native executable").expect("write malformed bundled file");
+    fs::write(&malformed, b"#!/nonexistent/interpreter\n")
+        .expect("write bundled file with a missing interpreter");
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt as _;

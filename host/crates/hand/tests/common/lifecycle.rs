@@ -129,7 +129,7 @@ pub struct Lifecycle {
     pub owners: Registry,
     root: PathBuf,
     lock: PathBuf,
-    owns: AtomicBool,
+    slot_held: Arc<AtomicBool>,
     slot: Mutex<Option<SlotGuard>>,
     handed: Arc<AtomicBool>,
     owns_root: AtomicBool,
@@ -142,7 +142,7 @@ impl Lifecycle {
             owners: Registry::with_artifacts(&root),
             root,
             lock,
-            owns: AtomicBool::new(false),
+            slot_held: Arc::new(AtomicBool::new(false)),
             slot: Mutex::new(None),
             handed: Arc::new(AtomicBool::new(false)),
             owns_root: AtomicBool::new(true),
@@ -182,7 +182,7 @@ impl Lifecycle {
         }
         match parked {
             Some(parked) => {
-                self.owns.store(true, Ordering::Release);
+                self.slot_held.store(true, Ordering::Release);
                 (parked, false)
             }
             None => {
@@ -193,10 +193,14 @@ impl Lifecycle {
                         .unwrap_or_else(std::sync::PoisonError::into_inner),
                     release: Some(Box::new({
                         let handed = Arc::clone(&self.handed);
-                        move || handed.store(false, Ordering::Release)
+                        let slot_held = Arc::clone(&self.slot_held);
+                        move || {
+                            slot_held.store(false, Ordering::Release);
+                            handed.store(false, Ordering::Release);
+                        }
                     })),
                 };
-                self.owns.store(true, Ordering::Release);
+                self.slot_held.store(true, Ordering::Release);
                 (guard, true)
             }
         }
@@ -212,9 +216,10 @@ impl Lifecycle {
         *self.slot.lock().expect("the slot registry") = None;
     }
 
-    /// Whether this lifecycle owns the endpoint and teardown must manage it.
+    /// Whether a slot guard from this lifecycle is still live, whether parked
+    /// here or held by an endpoint user such as a stand-in.
     pub fn owns_endpoint(&self) -> bool {
-        self.owns.load(Ordering::Acquire)
+        self.slot_held.load(Ordering::Acquire)
     }
 
     pub fn is_done(&self) -> bool {
