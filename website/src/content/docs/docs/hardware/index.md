@@ -8,6 +8,10 @@ sidebar:
 
 ## HANDPoly
 
+:::note[Open hardware coming soon]
+The official HANDPoly hardware board will be open-sourced soon. Follow the [HAND repository](%REPO%) for the release announcement and hardware design files.
+:::
+
 Connect HANDPoly (`hand_rp2354b`) to the host over USB-C. Its USB 2.0 High-Speed hub (`CUB2041`) carries the control link, the USB flashing path, four UARTs and the SWD debug probe.
 
 | Subsystem | On the board | Control |

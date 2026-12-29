@@ -124,6 +124,7 @@ const featureDocs = {
 					<div class="board__info">
 						<h3><a href={hardware + '#' + board.anchor}>{board.name}<Icon name="arrow" size={22} /></a></h3>
 						<p>{board.description}</p>
+						{'badge' in board && <p class="board__badge">{board.badge}</p>}
 					</div>
 				</article>
 			))}

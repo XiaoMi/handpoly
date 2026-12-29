@@ -68,6 +68,7 @@ const en = {
 			name: 'HANDPoly Board',
 			alt: 'HANDPoly board with the host USB-C port on the far edge, the RP2354B near the center and the ADC header above it.',
 			enlarge: 'Enlarge HANDPoly board',
+			badge: 'Official hardware board open-sourcing soon',
 			description: 'Monitor four UARTs, switch USB paths and control seven power outputs. Use eight ADC pins to sample analog signals.',
 		},
 		pico2: {
@@ -158,6 +159,7 @@ const zh: typeof en = {
 			name: 'HANDPoly 板卡',
 			alt: 'HANDPoly 板卡，上沿是连接主机的 USB-C 接口，中部是 RP2354B 主控，主控上方为 ADC 排针。',
 			enlarge: '放大查看 HANDPoly 板卡',
+			badge: '官方硬件板即将开源',
 			description: '同时监听 4 路 UART，切换 USB 通路，控制 7 路电源输出，还能通过 8 路 ADC 采集模拟信号。',
 		},
 		pico2: {
