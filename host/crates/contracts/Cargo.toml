@@ -1,0 +1,14 @@
+[package]
+name = "hand-contracts"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Shared IPC and output types for the HAND PC SDK"
+
+[dependencies]
+base64 = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

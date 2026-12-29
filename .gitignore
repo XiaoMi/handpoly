@@ -1,0 +1,19 @@
+/target
+/.hand
+/crap-baseline.json
+
+# Firmware build output and the release publisher's staging directory, whether CMake
+# is configured inside `firmware/` or from the repository root (`-S firmware -B build`).
+/build/
+/build-*/
+/firmware/build/
+/firmware/build-*/
+/firmware/stage/
+/firmware/compile_commands.json
+/firmware/**/*.uf2
+/firmware/**/*.dis
+/firmware/**/*.elf
+
+.idea/
+.vscode/
+/stage/

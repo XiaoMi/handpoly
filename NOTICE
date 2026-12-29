@@ -1,0 +1,72 @@
+HAND
+Copyright (C) 2026 Xiaomi Corporation
+
+This product includes software developed at Xiaomi Corporation.
+
+This product includes or derives from the third-party works listed below. Each
+listed file keeps its own upstream notice in place where it has one; this file
+records the provenance for the tree as a whole.
+
+firmware/port/machine_pin.c
+    From MicroPython (https://github.com/micropython/micropython).
+    Copyright (c) 2016-2021 Damien P. George. MIT License.
+
+firmware/port/dap_dcd_rp2350.c
+    Compiled in the same translation unit as the pinned TinyUSB
+    src/portable/raspberrypi/rp2040/dcd_rp2040.c
+    (https://github.com/hathach/tinyusb, MIT License), which is included
+    unmodified from the pico-sdk submodule.
+
+firmware/src/dap/DAP_config.h
+    Adapted from the CMSIS-DAP DAP_config.h template, Copyright (c) 2013-2021
+    ARM Limited, Apache-2.0, and the Raspberry Pi debugprobe configuration
+    (https://github.com/raspberrypi/debugprobe) at commit
+    262f9625d75a2bad8d76cc228ee5e21ca3a64d3a.
+
+firmware/src/dap/probe.pio, firmware/src/dap/probe.c,
+firmware/src/dap/probe_hal_rp2350.c
+    Derived from Raspberry Pi debugprobe
+    (https://github.com/raspberrypi/debugprobe) at commit
+    262f9625d75a2bad8d76cc228ee5e21ca3a64d3a. Copyright (c) 2021-2023
+    Raspberry Pi (Trading) Ltd. MIT License.
+
+firmware/src/dap/sw_dp_pio.c
+    Derived from Raspberry Pi debugprobe src/sw_dp_pio.c at commit
+    262f9625d75a2bad8d76cc228ee5e21ca3a64d3a. Copyright (c) 2013-2022 ARM
+    Limited, Copyright (c) 2022 Raspberry Pi Ltd. Apache-2.0.
+
+.agents/skills/openspec-*
+    The OpenSpec workflow skills, distributed under the MIT License as declared
+    in each SKILL.md.
+
+The firmware build additionally compiles the submodules under firmware/lib/
+(pico-sdk, BSD-3-Clause; MicroPython, MIT; FreeRTOS-Kernel, MIT; debugprobe,
+MIT; QCBOR, BSD-3-Clause) and the pico-sdk's TinyUSB (MIT), and the host
+workspace links crates.io dependencies. Each is a separate project distributed
+under its own license.
+
+--------------------------------------------------------------------------------
+
+The MIT License notice of MicroPython, required by firmware/port/machine_pin.c:
+
+The MIT License (MIT)
+
+Copyright (c) 2013-2026 Damien P. George
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

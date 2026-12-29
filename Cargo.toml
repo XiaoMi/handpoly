@@ -1,0 +1,68 @@
+[workspace]
+members = ["host/crates/contracts", "host/crates/control-link", "host/crates/daemon", "host/crates/hand", "host/crates/test-support"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+
+[workspace.dependencies]
+hand-contracts = { path = "host/crates/contracts" }
+hand-control-link = { path = "host/crates/control-link" }
+hand-daemon = { path = "host/crates/daemon" }
+hand-test-support = { path = "host/crates/test-support" }
+clap = { version = "4", default-features = false, features = [
+    "std",
+    "help",
+    "usage",
+    "error-context",
+    "derive",
+] }
+tokio = { version = "1", default-features = false, features = [
+    "rt",
+    "rt-multi-thread",
+    "net",
+    "io-util",
+    "sync",
+    "macros",
+    "time",
+] }
+base64 = "0.22"
+minicbor = "2"
+nix = { version = "0.27", features = ["term"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+serialport = { version = "4", default-features = false, features = [
+    "usbportinfo-interface",
+    "usbportinfo-location",
+] }
+signal-hook = "0.3"
+tabled = "0.15"
+thiserror = "2"
+assert_cmd = "2"
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_System_Threading",
+] }
+
+[workspace.lints.rust]
+warnings = "deny"
+# `forbid` cannot be satisfied by the Windows detached spawn, which has to call
+# `CreateProcessW` to keep a captured stdout out of the daemon's handle table, or by
+# the Windows console module, which has to call `GetConsoleMode`, `SetConsoleMode`
+# and `SetConsoleCtrlHandler` to hold a console raw. Four audited sites carry an
+# unsafe allowance: `spawn::detached`, `console`, `tests/windows_console.rs`, and
+# the dev-only `hand-test-support` crate. The console test is its own crate and
+# drives `CreatePseudoConsole`/`CreateProcessW`; the support crate's whole unsafe
+# boundary is one `PeekNamedPipe` readiness probe, which asks a capture reader how
+# many bytes are readable so the harness never blocks on its writer. The support
+# allowance is test-only and does not enlarge the product unsafe surface.
+# Everywhere else unsafe_code stays denied. Safety and ownership rationale for each
+# FFI call lives in the owning OpenSpec specification or design artifact, not in
+# source comments.
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+all = "deny"

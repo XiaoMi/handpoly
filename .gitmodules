@@ -1,0 +1,20 @@
+[submodule "firmware/lib/pico-sdk"]
+	path = firmware/lib/pico-sdk
+	url = https://github.com/raspberrypi/pico-sdk.git
+	shallow = true
+[submodule "firmware/lib/micropython"]
+	path = firmware/lib/micropython
+	url = https://github.com/micropython/micropython.git
+	shallow = true
+[submodule "firmware/lib/FreeRTOS-Kernel"]
+	path = firmware/lib/FreeRTOS-Kernel
+	url = https://github.com/raspberrypi/FreeRTOS-Kernel
+	shallow = true
+[submodule "firmware/lib/debugprobe"]
+	path = firmware/lib/debugprobe
+	url = https://github.com/raspberrypi/debugprobe
+	shallow = true
+[submodule "firmware/lib/qcbor"]
+	path = firmware/lib/qcbor
+	url = https://github.com/laurencelundblade/QCBOR
+	shallow = true

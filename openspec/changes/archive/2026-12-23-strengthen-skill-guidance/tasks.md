@@ -1,0 +1,20 @@
+# Tasks
+
+## 1. Top-of-help agent guidance and its guards
+
+- [x] 1.1 In `host/crates/hand/src/cli.rs` set `about = "Hardware Automation aNd Debugger"`, set `help_template` per design D1 (`{before-help}{about-with-newline}` then `\n`, the exact three-line agent block, `\n\n`, then `{usage-heading} {usage}\n\n{all-args}{after-help}`), drop `\n\nAgent? Run: hand --skill` from the end of `after_help` without touching the rest of that string, and replace the `skill` field's doc comment with `Print the complete offline agent manual (agents: run this first)`; in `host/crates/hand/Cargo.toml` set package `description = "Hardware Automation aNd Debugger"`. Also update `the_manual_and_the_bare_invocation` in `host/crates/hand/tests/cli_shape.rs`: define `AGENT_BLOCK` as a Rust raw string literal holding the exact three-line block from design D1 (backticks and all), then after the existing `exe_name` normalization (keeping the raw `Usage: {exe_name}` and bare-`hand` checks unweakened) assert for both `--help` and `-h` that normalized stdout contains ``format!("Hardware Automation aNd Debugger\n\n{AGENT_BLOCK}\n\nUsage:")`` and `Print the complete offline agent manual (agents: run this first)` and contains neither `Agent? Run: hand --skill` nor `HAND PC SDK command line`, and assert the normalized bare-`hand` stderr still equals normalized `--help` stdout. Verify: `TMPDIR=/tmp cargo test -p hand --test cli_shape` passes.
+
+- [x] 1.2 In `host/crates/hand/tests/windows_skill.rs` strengthen the help guards without removing any existing check: in `the_help_pointer_and_the_manual_cover_the_command_tree` assert that `--help` (and `-h`) stdout contains the same contiguous `Hardware Automation aNd Debugger\n\n<exact three-line block>\n\nUsage:` substring and `Print the complete offline agent manual (agents: run this first)` and contains neither `Agent? Run: hand --skill` nor `HAND PC SDK command line`; in `skill_prints_the_manual_and_stands_alone` assert that bare `hand`'s stderr (after replacing the executable file name with `hand` and normalizing `Usage: hand.exe` to `Usage: hand`, or by locating `Usage:`) places the same block before `Usage:` while keeping the existing exit-`2`, empty-stdout, `Commands:` and no-`error:` assertions. Verify: `cargo clippy -p hand --test windows_skill --target x86_64-pc-windows-gnu -- -D warnings` passes (native Windows execution is owed by CI and reported Not verified on a Linux host).
+
+## 2. README FAQ wording
+
+- [x] 2.1 Update line 307 of `README.md` and line 307 of `README.zh-CN.md` inside the existing `<details>` FAQ so neither quotes `Agent? Run: hand --skill` nor says the pointer is at the bottom: each keeps the `hand --skill` recommendation and offline/manual coverage description and states that `hand --help` places AI-agent guidance to run `hand --skill` first directly below the `Hardware Automation aNd Debugger` tagline and above `Usage:` (in natural Chinese for the zh-CN README). Verify: `! rg -n "Agent\? Run" README.md README.zh-CN.md && sed -n '307p' README.md && sed -n '307p' README.zh-CN.md` exits `0`, printing no `Agent? Run` match and two FAQ lines that each mention `Hardware Automation aNd Debugger` and `Usage:`.
+
+## 3. Gates
+
+- [x] 3.1 Run from the repository root: `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `TMPDIR=/tmp cargo test --workspace`, `cargo doc --workspace --no-deps --document-private-items`, and `openspec validate "strengthen-skill-guidance" --strict`. Verify: `cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && TMPDIR=/tmp cargo test --workspace && cargo doc --workspace --no-deps --document-private-items && openspec validate "strengthen-skill-guidance" --strict` (all five pass locally; native Windows test execution is reported as Not verified unless run on Windows).
+
+## Workflow follow-up
+
+- Gate 2: an independent read-only reviewer checks the diff against these artifacts and reruns every task `Verify:`.
+- Gate 3: the lead checks `git status` and `openspec validate --all`, then runs `openspec archive` and `git commit`; subagents never run git writes or `openspec archive`.

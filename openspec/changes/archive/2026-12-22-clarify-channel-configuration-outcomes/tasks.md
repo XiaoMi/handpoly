@@ -1,0 +1,40 @@
+# Tasks
+
+Run every command from the repository root. These groups implement exactly the
+five items in proposal.md; the final group checks their integration. Keep Rust
+comments within the repository's rustdoc-only rule. Firmware dependencies must
+already be initialized as the root `AGENTS.md` requires before its CMake checks.
+
+The firmware half has no host test suite. The explicit `hand-test` CMake target
+runs the existing protocol vector-check seam with stubs; report that separately
+from the normal firmware build and from actual board verification. A build or
+stubbed protocol check does not verify physical UART settings or carrier boot
+behaviour. Without a board, those behaviours remain **unverified**.
+
+## 1. Package written versus board-carrier channel usable
+
+- [x] 1.1 In `host/crates/hand/src/setup.rs` and its existing output path, render successful publication as the package written and verified, and explain on stderr that adding or changing a board carrier requires a board restart and does not establish immediate channel usability. Keep `SetupResult`, publication IPC, the exact four-field JSON object, readable stdout values, failure exit kinds and empty failure stdout unchanged; do not probe or reconfigure channels at publish time. Update `host/crates/hand/tests/device_setup.rs` and `output_modes.rs` to assert guidance in both modes while preserving their publish/read-back and output-shape assertions. Verify: `TMPDIR=/tmp cargo test -p hand --test device_setup --test output_modes`.
+- [x] 1.2 Extend the existing carrier-refusal error/hint in `host/crates/daemon/src/channel/manager/mod.rs`: retain `config-invalid`, the document, refused channel and firmware reason, and tell the user to correct the carrier or resource conflict, republish the corrected package and restart the board. Extend the existing refused-download/refused-lease cases; retain unaffected listing/read behaviour and no programmer/lease grant on refusal. Verify: `TMPDIR=/tmp cargo test -p hand-daemon --lib channel::manager::tests` and `TMPDIR=/tmp cargo test -p hand --test download`.
+- [x] 1.3 Update setup/carrier guidance in `README.md`, `README.zh-CN.md`, `host/crates/hand/src/cli.rs` and the existing setup/carrier section of `host/crates/hand/src/skill.md`: distinguish confirmed publication from usable channels, require a board restart for added/changed board carriers, and explain the existing post-restart refusal and recovery path. Extend the owning help/manual wording assertions. Board verification: publish an added board carrier, observe the success/restart guidance, restart the board and check acceptance; repeat with a reserved-pin carrier and check a document-dependent error names the channel, firmware reason and correction/publish/restart action. Record missing board runs as unverified. Verify: `TMPDIR=/tmp cargo test -p hand --test cli_shape --test skill_manual` and `cargo run -p hand -- device setup --help`.
+
+## 2. Refuse an obviously impossible stream configuration
+
+- [x] 2.1 In `firmware/port/ctl_proto.c` and the UART hardware boundary, refuse a UART `baud_rate` above the highest rate the peripheral can produce from its own clock. Derive the bound at the UART hardware boundary from the real peripheral clock and the SDK's own limit, before any apply or coding assignment; use no magic constant and add no precision/tolerance negotiation. Return the existing `invalid-params` error naming `baud_rate` and preserve the entire previous stream configuration. Keep accepted representable rates, the success result and the REPL stream behaviour unchanged; do not change USB line-coding behaviour. Verify: `cmake -S firmware -B build && cmake --build build -j`.
+- [x] 2.2 Extend the existing firmware stream vector checker and its stubs with a focused rejection case: establish a valid configuration, submit a `baud_rate` above the highest rate the peripheral can produce from its own clock together with other changed coding fields, assert `invalid-params` names `baud_rate`, and assert no apply and no change to the prior coding. Keep the existing valid configure and unknown-member checks. Board verification: on an open board-carrier UART, establish a working rate, submit a configuration above that clock-derived maximum, and confirm both the refusal and continued loopback traffic at the prior settings; this clock/divisor and traffic check remains unverified without a board. Verify: `cmake -S firmware -B build && cmake --build build -j && cmake --build build --target hand-test -j`.
+
+## 3. Actionable description-failure guidance
+
+- [x] 3.1 In the existing `DescriptionSource for Control` path and manager diagnostics, use `control::DescribeError.kind` before it is reduced to text: `unsupported-method` says firmware does not support channel description and needs upgrading; timeout and other non-description failures say the board description could not be obtained and the connection/board state should be checked. Preserve original useful detail, timeout budgets, `channel-attribution-ambiguous`, caching/failure behaviour and the no-port-open boundary. Extend the existing real-Control description adapter checks and manager description cases for unsupported method, silence, a different error/non-description answer, and successful binding; keep the multiple-board no-read case. Verify: `TMPDIR=/tmp cargo test -p hand-daemon --lib control_describe` and `TMPDIR=/tmp cargo test -p hand-daemon --lib description_binding_rules`.
+
+## 4. Emit the merged firmware description in locator order
+
+- [x] 4.1 Fix `board_describe` in `firmware/port/ctl_proto.c` to emit one merged, bounded view of built-in channels and carrier declarations ordered by locator word bytes then numeric suffix. Do not reorder backing tables or change stream numbers, buffer indexes, carrier allocation, pins, refusal reporting or channel models. The existing `control-link` ordering requirements remain unchanged. The emitted order has no automated check and is verified only on a board (unverified without one). Verify: `cmake -S firmware -B build && cmake --build build -j`.
+
+## 5. Document capture's completeness limits, without runtime changes
+
+- [x] 5.1 In the capture/recording sections of `README.md` and `README.zh-CN.md` and appropriate shared CLI help in `host/crates/hand/src/cli.rs` for retained reads, attachment and `--record`, state that capture is best-effort, data may be lost, and recording success does not imply completeness. Keep the existing user manual's recording wording consistent. Change prose/help only, with focused help/document wording assertions in the owning CLI/manual tests; do not alter capture, recording, payloads or runtime notices. Verify: `TMPDIR=/tmp cargo test -p hand --test cli_shape --test skill_manual` and `cargo run -p hand -- channel read --help` and `cargo run -p hand -- channel attach --help`.
+
+## 6. Integration gates and truthful verification report
+
+- [x] 6.1 Run the full host gates, including unchanged attachment/recording regressions, from the repository root. Run natively on every available host platform; Windows and Linux/macOS capabilities must remain aligned, and an unavailable native platform stays unverified rather than being inferred from target compilation. Verify: `cargo fmt --check` and `cargo clippy --workspace --all-targets -- -D warnings` and `TMPDIR=/tmp cargo test --workspace` and `cargo doc --workspace --no-deps --document-private-items`.
+- [x] 6.2 Run firmware build and explicit protocol-check target, validate the change, and report the checkout, host, exact commands/outcomes and separate build, stubbed protocol and board evidence. Explicitly retain unverified UART/boot checks when no board run was possible. Check the diff stays within the five approved items and contains no runtime capture change or spec weakening. No commit, push, PR or archive is authorized. Verify: `cmake -S firmware -B build && cmake --build build -j && cmake --build build --target hand-test -j` and `openspec validate "clarify-channel-configuration-outcomes" --strict` and `git diff --check` and `git status --short`.

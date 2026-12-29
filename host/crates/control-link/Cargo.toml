@@ -1,0 +1,16 @@
+[package]
+name = "hand-control-link"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Host half of the HAND board control link"
+
+[dependencies]
+minicbor = { workspace = true }
+serialport = { workspace = true }
+
+[dev-dependencies]
+hand-test-support = { workspace = true }
+
+[lints]
+workspace = true

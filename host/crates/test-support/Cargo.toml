@@ -1,0 +1,20 @@
+[package]
+name = "hand-test-support"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+autobins = false
+
+[dependencies]
+hand-control-link = { workspace = true }
+hand-daemon = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = ["Win32_System_Pipes"] }
+
+[target.'cfg(unix)'.dependencies]
+nix = { workspace = true, features = ["signal", "fs"] }
+
+[lints]
+workspace = true

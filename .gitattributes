@@ -1,0 +1,40 @@
+# Line endings are part of what this project pins, not a checkout detail.
+#
+# The fixture directory holds sources only - the READMEs and the
+# plugin-package `tree/` text sources; the generators live in `scripts/` - and
+# every comparison a host makes
+# reads those sources' bytes, so a host that rewrites them on checkout would
+# make the vector comparisons meaningless.
+openspec/fixtures/** text eol=lf
+
+# Sources of truth: read, diffed and reviewed as text on every host.
+*.rs text eol=lf
+*.toml text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.py text eol=lf
+
+# Firmware sources are built and diffed on every host, so their worktree bytes
+# must agree too. Submodule contents (`firmware/lib/**`) keep their own rules.
+firmware/**/*.c text eol=lf
+firmware/**/*.h text eol=lf
+firmware/**/*.cc text eol=lf
+firmware/**/*.cpp text eol=lf
+firmware/**/*.hpp text eol=lf
+firmware/**/*.cmake text eol=lf
+firmware/**/CMakeLists.txt text eol=lf
+firmware/**/*.ld text eol=lf
+firmware/**/*.pio text eol=lf
+firmware/**/*.S text eol=lf
+firmware/**/*.sh text eol=lf
+.clang-format text eol=lf
+
+# Firmware artifacts are appended to, never line-normalized.
+firmware/**/*.uf2 binary
+firmware/**/*.pdf binary
+
+# Verification-input pins: these three inputs feed the snapshot digest, so their
+# worktree bytes must agree on every host.
+.gitattributes text eol=lf
+Cargo.lock text eol=lf
+openspec/changes/archive/.gitkeep text eol=lf

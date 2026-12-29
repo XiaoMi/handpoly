@@ -1,0 +1,110 @@
+/*
+ * SPDX-License-Identifier: Apache-2.0
+ * Copyright (C) 2026 Xiaomi Corporation
+ *
+ * Original work for hand-fw; no upstream code is included. The probe's PIO
+ * program stays src/dap/probe.pio (pinned upstream debugprobe derivative,
+ * commit 262f9625d75a2bad8d76cc228ee5e21ca3a64d3a); this file is compiled
+ * only in HAND_DAP_DIAGNOSTIC_CAPTURE diagnostic builds (default OFF).
+ *
+ * Passive two-pin capture engine for a second PIO block (PIO1/PIO2, wholly
+ * unused by the probe; PIO0 runs src/dap/probe.pio).
+ *
+ *   in_base  = SWCLK (GPIO16), bit 0 of `in pins,2`
+ *   jmp_pin  = SWCLK (GPIO16)
+ *   SWDIO is bit 1 of `in pins,2` (GPIO17)
+ *
+ * The SM NEVER drives: no side-set, no out pins, no set pins, no pindirs.
+ * The driver must not call pio_gpio_init() or change funcsel/pulls; the pads
+ * are owned by PIO0. Input path is the default 2-flipflop PIO synchronizer
+ * (input_sync_bypass stays 0).
+ *
+ * Arming (driver, worker context, PIO0 idle with SWCLK verified LOW):
+ *   disable SM -> pio_sm_restart (clears ISR/OSR shift counters) ->
+ *   clear FIFOs -> exec set x, N-phase1 -> exec set y, phase-flag ->
+ *   exec jmp count_loop -> enable SM.
+ *     ACK window  (skip 9  rises = 8 request + 1 turnaround):
+ *         set x, 8 ; set y, 0
+ *     TAIL window (skip 42 rises = 8 request + 1 trn + 3 ack + 30 data;
+ *                  data30/data31/parity are separate PIO commands and the
+ *                  dispatcher gap between the 32-bit read and the 1-bit
+ *                  parity read of read33 puts the parity rise well past one
+ *                  bit period, so N=42 places the window over data30, data31
+ *                  and the parity rise itself):
+ *         set x, 31 ; set y, 1        (phase 1: 32 rises, phase 2: 10 more)
+ *     MID window  (skip 28 rises = 8 request + 1 trn + 3 ack + 16 data, so
+ *                  the first rise inside the window is the 29th rise; the
+ *                  window then spans the middle data bits. The window is
+ *                  four bit periods wide, the same budget as ACK, which
+ *                  makes it cover D16..D19 deterministically and D20 only
+ *                  when the arm phase is early enough - the decoder reports
+ *                  the rise count and timing instead of assuming five bits):
+ *         set x, 27 ; set y, 0        (single phase: 28 rises)
+ *
+ * Count semantics rely on the RP2350 datasheet definition of JMP X--/Y--:
+ * the register always decrements; the branch is taken if the INITIAL value
+ * was nonzero ("scratch X non-zero, prior to decrement").
+ *
+ * Sampling: 16 unrolled `in pins,2` per block, autopush threshold 32
+ * (one push per block), 8 blocks via Y, then park. Joined RX FIFO is exactly
+ * 8 words deep and the program pushes exactly 8 words, so no overflow and
+ * no ninth push is possible; after the window the SM sits in `parked` and
+ * samples nothing until re-armed.
+ *
+ * Time axis: one `jmp y--` cycle separates blocks, so the SM executes 136
+ * cycles (8 blocks of 16 samples + 8 block-end cycles) and, at divider d,
+ * that window lasts 136*d sys cycles. Sample k of block w (k = 0..15) is
+ * taken at SM cycle 17*w + k, i.e. sys cycle (17*w + k)*d: the 7 holes are
+ * the block-end cycles between w = 1..7. The first sample is at 0 and the
+ * last at 135*d, because 136 is the executed window length, not the last
+ * sample offset. 0x81 selector 3 reports d, clk_sys and these constants so
+ * the host decodes sample times without assuming any clock.
+ */
+
+.program cap
+
+public count_loop:
+    jmp pin, count_rise        ; SWCLK high -> a rising edge event
+    jmp count_loop             ; still low, keep waiting
+
+count_rise:
+    jmp x--, count_wait_low    ; count this rise; more in this phase
+    jmp y--, count_phase2      ; phase 1 of a two-phase count finished
+    jmp cap_wait_low           ; final phase finished -> capture window
+
+count_wait_low:
+    jmp pin, count_wait_low    ; spin while SWCLK high (edge already counted)
+    jmp count_loop
+
+count_phase2:
+    jmp pin, count_phase2      ; wait LOW first: the 32nd rise must not be
+                               ; reused as phase 2's first rise
+    set x, 9                   ; count 10 more rising edges (N = 32+10 = 42)
+    set y, 0                   ; next phase exit goes straight to capture
+    jmp count_loop
+
+public cap_wait_low:
+    jmp pin, cap_wait_low      ; park the window start on SWCLK low
+    set y, 7                   ; 8 blocks of 16 two-pin samples
+
+cap_loop:
+    in pins, 2
+    in pins, 2
+    in pins, 2
+    in pins, 2
+    in pins, 2
+    in pins, 2
+    in pins, 2
+    in pins, 2
+    in pins, 2
+    in pins, 2
+    in pins, 2
+    in pins, 2
+    in pins, 2
+    in pins, 2
+    in pins, 2
+    in pins, 2
+    jmp y--, cap_loop          ; 7 -> ... -> 0, then fall through
+
+public parked:
+    jmp parked                 ; inert until the driver re-arms or stops us

@@ -1,0 +1,21 @@
+# Tasks
+
+## 1. Generic `hand` MicroPython module surface (`port/modhand.c`)
+
+- [x] 1.1 Update `firmware/port/modhand.c` (design D1, D2, D3): include `"board_config.h"` and `"py/objstr.h"`, export `hand.board` via `static const MP_DEFINE_STR_OBJ(hand_board_str_obj, HAND_BOARD_ID)`, add `hand.power.names()`, replace `hand.uart_mux` and `hand.usb_mux` with the callable singleton `hand.mux` (`hand.mux(name)` + `hand.mux.names()`) and static `hand_mux_obj_t` handles exposing `select(state)`, `state()`, and `states()`, size rail/mux static pools from `HAND_BOARD_RAIL_COUNT` / `HAND_BOARD_MUX_COUNT` (guarded for 0 counts), construct state/name strings via `mp_obj_new_str()`, and build dynamic `ValueError` messages from the descriptor. Verify `modhand.c` contains zero hardcoded rail names, mux names, `"host"`/`"external"` QSTRs, or pico-sdk headers.
+- [x] 1.2 Update `firmware/docs/hand-module.md` (design D6) to document `hand.board`, `hand.power` (`rail`, `names`, `all_off`), `hand.mux` (`hand.mux(name)`, `names`, `select`, `state`, `states`), `hand.debug`, and the `hand_rp2354b` resource tables. Verify no stale references to `hand.uart_mux` or `hand.usb_mux` remain in `firmware/docs/hand-module.md`.
+- [x] 1.3 Migrate the old-API references in `README.md` and `README.zh-CN.md` (`hand.uart_mux[1]`, `hand.uart_mux[2]`, `hand.usb_mux`) to `hand.mux("uart1")` / `hand.mux("uart2")` / `hand.mux("usb")` (design D6), keeping each language's wording, tables, and code blocks otherwise intact. Verify `grep -n "uart_mux\|usb_mux" README.md README.zh-CN.md` returns no matches.
+
+## 2. Remove temporary legacy C mux adapters
+
+- [x] 2.1 Remove `HAND_RAIL_COUNT`, `HAND_UART_MUX_COUNT`, `HAND_MUX_HOST`, `HAND_MUX_EXTERNAL`, `hand_mux_lookup`, `hand_uart_mux_group_valid`, `hand_uart_mux_select`, `hand_uart_mux_state`, `hand_usb_mux_select`, and `hand_usb_mux_state` from `firmware/port/hand_ctrl.h` and `firmware/port/hand_ctrl.c`, remove `hand_test_check_legacy_muxes()` from `firmware/tests/test_board_ctrl.c`, and remove every check in `firmware/tests/test_hand_ctrl_hooks.c` that references symbols removed by design D4 (the zero-board `hand_mux_lookup` / `hand_uart_mux_*` / `hand_usb_mux_*` checks), keeping the surrounding zero-board bounds checks intact (design D4). Verify `grep -rn "uart_mux\|usb_mux" firmware/port firmware/tests` returns no matches, `grep -nE "hand_mux_lookup[^_a-zA-Z0-9]|HAND_MUX_HOST|HAND_MUX_EXTERNAL|hand_uart_mux|hand_usb_mux" firmware/port/hand_ctrl.h firmware/port/hand_ctrl.c firmware/tests/test_board_ctrl.c firmware/tests/test_hand_ctrl_hooks.c` returns no matches (the `[^_a-zA-Z0-9]` guard excludes the kept `hand_mux_lookup_by_name` / `hand_mux_lookup_state`), and `bash firmware/tests/run_board_contract.sh` compiles with `-std=c11 -Wall -Wextra -Werror` and passes all board and synthetic-hook contract tests.
+
+## 3. Clean build, formatting, and on-board REPL verification
+
+- [x] 3.1 Verify `clang-format --dry-run -Werror` passes on all modified C/H files, run clean firmware builds (wiping `genhdr/` per design D5) via both `cmake -S firmware -B build -DPICO_BOARD=hand_rp2354b -DPICO_NO_PICOTOOL=1 && cmake --build build -j` and `cmake -S firmware --preset hand_rp2354b && cmake --build --preset hand_rp2354b -j` with 0 warnings, and run `openspec validate --all --strict`.
+- [x] 3.2 On-hardware REPL verification on `hand_rp2354b` (when a board is attached): flash the built UF2 and verify `hand.board == "hand_rp2354b"`, `hand.power.names()`, `hand.power.rail("3v3").on()` / `.state()` / `.off()` / `all_off()`, `hand.mux.names() == ('uart1', 'uart2', 'usb')`, `hand.mux("uart1").states()`, `hand.mux("uart1").select("external")` / `.state()`, `hand.mux("usb").select("external")` / `.select("host")`, `AttributeError` on `hand.uart_mux` and `hand.usb_mux`, `TypeError` on `hand.mux()`, `ValueError` on unknown rail/mux/state without changing pins, soft-reset state persistence, and `machine.Pin` open vs reserved ids. Record checkout, host, commands, and outcomes (or state explicitly as unverified if no board is attached).
+
+## Workflow follow-up
+
+- [x] Review implementation and verification outcomes, then archive the change once all review requirements are satisfied.
+- [x] Run `openspec validate --all --strict` after archive.

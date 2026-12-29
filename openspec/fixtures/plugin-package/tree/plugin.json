@@ -1,0 +1,6 @@
+{
+  "model": "lock",
+  "script": "actions.py",
+  "channels": [{"channel": "serial:0", "baud_rate": 921600}],
+  "carriers": [{"channel": "serial:4", "device": "board", "peripheral": "uart", "tx": 4, "rx": 5}]
+}

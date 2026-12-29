@@ -1,0 +1,108 @@
+# Linux-only verification pipeline.
+#
+# Native Windows verification is still required by
+# openspec/specs/test-verification/spec.md. This pipeline does not run it and
+# does not establish service-side required-check protection; both remain
+# not verified until a Windows runner and protected-branch merge checks exist.
+stages:
+  - check
+  - test
+
+default:
+  # Mirror of the official rust-lang image (labels point at
+  # github.com/rust-lang/docker-rust) with rustc 1.100.0, clippy, rustfmt and
+  # util-linux' runuser, which is what `verify` below needs. The image this
+  # pipeline used to name, `rust-toolchain/rust:1.96.0`, was removed from the
+  # registry: pulls fail with `repository rust-toolchain/rust not found`, which
+  # surfaces as a `runner_system_failure` before any step runs.
+  image: micr.cloud.mioffice.cn/base_image/rust:1.100.0-trixie
+  interruptible: true
+
+variables:
+  CARGO_HOME: "$CI_PROJECT_DIR/.cargo"
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  # Shared-runner egress to crates.io is slow; let a download finish instead of
+  # aborting after 30 s below 10 B/s, and keep downloaded crates after a failure.
+  CARGO_HTTP_LOW_SPEED_LIMIT: "0"
+  CARGO_HTTP_TIMEOUT: "600"
+  CARGO_NET_RETRY: "5"
+  RUST_BACKTRACE: "1"
+  # Linux lifecycle tests need short Unix-socket paths (doc/testing.md).
+  TMPDIR: /tmp
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+# Cache downloaded crates only: target is multi-GB and rebuilt per pipeline.
+cache:
+  when: always
+  key:
+    files:
+      - Cargo.lock
+    prefix: "cargo-registry"
+  paths:
+    - .cargo/registry/index
+    - .cargo/registry/cache
+
+fmt:
+  stage: check
+  cache: {}
+  script:
+    - cargo fmt --check
+
+verify:
+  stage: test
+  timeout: 1h
+  # The Linux lifecycle suites reject a root uid: root ignores mode 0500, so the
+  # unwritable-runtime and foreign-owned-base cases cannot be constructed. Run
+  # the whole workspace verification as the image's unprivileged `nobody` user.
+  before_script:
+    - mkdir -p /tmp/ci-home && chown 65534:65534 /tmp/ci-home
+    - chown -R 65534:65534 "$CI_PROJECT_DIR"
+  script:
+    - >
+      runuser -u nobody -p -- env HOME=/tmp/ci-home sh -c '
+        cargo build --workspace --locked &&
+        cargo clippy --workspace --all-targets --locked -- -D warnings &&
+        cargo test --workspace --locked &&
+        cargo doc --workspace --no-deps --document-private-items --locked
+      '
+
+firmware:
+  stage: test
+  timeout: 30m
+  needs: []
+  # Compile only: the firmware tree must configure and build for the board from a
+  # clean checkout. It needs the ARM toolchain and the pinned submodules, no
+  # board; PICO_NO_PICOTOOL keeps picotool out of the job, and the UF2 build
+  # belongs to the release publisher.
+  #
+  # This job does not run on the Debian-based Rust image above. Packages fetched
+  # from the public archives ran at ~10 kB/s on the shared runners, so a 125 MB
+  # toolchain install alone outlived the job timeout before compilation started.
+  # The DevX Ubuntu image carries build-essential, cmake and git, and already
+  # points APT at the internal mirror, which serves the ARM packages at MB/s.
+  image: micr.cloud.mioffice.cn/devx-build-image/base:ubuntu-2404-cxx-base
+  before_script:
+    - export DEBIAN_FRONTEND=noninteractive
+    - apt-get update
+    - apt-get install -y --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+  script:
+    # The shared runners lose the GitHub TLS connection partway through a clone
+    # (GnuTLS recv error -110) often enough that a job cannot rely on one
+    # attempt. HTTP/1.1 avoids the failing multiplexed path, and a failed clone
+    # resumes from the submodules already checked out.
+    - git config --global http.version HTTP/1.1
+    - git config --global http.postBuffer 524288000
+    - |
+      for attempt in 1 2 3; do
+        git submodule update --init firmware/lib/pico-sdk firmware/lib/micropython firmware/lib/FreeRTOS-Kernel firmware/lib/debugprobe firmware/lib/qcbor &&
+        git -C firmware/lib/pico-sdk submodule update --init lib/tinyusb && break
+        if [ "$attempt" = 3 ]; then exit 1; fi
+        sleep 20
+      done
+    - cmake -S firmware -B build -DPICO_BOARD=hand_rp2354b -DPICO_NO_PICOTOOL=1
+    - cmake --build build -j

@@ -1,0 +1,58 @@
+name: Firmware CI
+on:
+  pull_request:
+    branches: [main]
+    paths: ['firmware/**', '.github/workflows/firmware.yml']
+  push:
+    branches: [main]
+    paths: ['firmware/**', '.github/workflows/firmware.yml']
+permissions:
+  contents: read
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5.1.0
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+      - run: |
+          set -euo pipefail
+          mapfile -t dirs < <(find firmware/boards -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort)
+          if [ "${#dirs[@]}" -eq 0 ]; then
+            echo "::error::no board directory under firmware/boards/"
+            exit 1
+          fi
+          for name in "${dirs[@]}"; do
+            for file in "${name}.h" board_config.h board_ctrl.c; do
+              if [ ! -f "firmware/boards/${name}/${file}" ]; then
+                echo "::error::incomplete board directory firmware/boards/${name}: missing ${file}"
+                exit 1
+              fi
+            done
+          done
+          failed=0
+          outcomes=()
+          for board in "${dirs[@]}"; do
+            echo "::group::build ${board}"
+            if cmake -S firmware -B "build/${board}" -DPICO_BOARD="${board}" -DPICO_NO_PICOTOOL=1 \
+              && cmake --build "build/${board}" -j \
+              && test -f "build/${board}/hand-fw-${board}.elf" \
+              && strings "build/${board}/hand-fw-${board}.elf" | grep -F "hand-fw-${board}"; then
+              outcomes+=("${board}: pass")
+            else
+              echo "::error::board ${board} failed"
+              outcomes+=("${board}: fail")
+              failed=1
+            fi
+            echo "::endgroup::"
+          done
+          for line in "${outcomes[@]}"; do
+            echo "${line}"
+          done
+          exit "${failed}"

@@ -1,0 +1,52 @@
+[package]
+name = "hand"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Hardware Automation aNd Debugger"
+build = "build.rs"
+
+[dependencies]
+clap = { workspace = true }
+hand-contracts = { workspace = true }
+hand-daemon = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tabled = { workspace = true }
+tokio = { workspace = true }
+
+# Raw terminal mode and signal delivery are Unix facilities; Windows has neither
+# an equivalent this change installs nor a reason to link the crates.
+[target.'cfg(unix)'.dependencies]
+nix = { workspace = true }
+signal-hook = { workspace = true }
+
+[dev-dependencies]
+assert_cmd = { workspace = true }
+hand-test-support = { workspace = true }
+
+# The Unix suites drive pty and signal behaviour the Windows suite has no
+# counterpart for.
+[target.'cfg(unix)'.dev-dependencies]
+nix = { workspace = true, features = ["signal"] }
+
+# The pseudo-console suite spawns the binary on a real console, which needs the console
+# creation, pipe and process-attribute declarations std cannot reach.
+[target.'cfg(windows)'.dev-dependencies]
+windows-sys = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Console",
+    "Win32_System_Pipes",
+    "Win32_System_Threading",
+] }
+
+# The detached spawn owns its `CreateProcessW` transaction, which needs the
+# process-creation, handle and attribute-list declarations; std cannot express
+# "this child inherits only these two handles". The console module needs the
+# input-mode and control-handler declarations for the same reason.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = ["Win32_System_Console"] }
+
+[lints]
+workspace = true

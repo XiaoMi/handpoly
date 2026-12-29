@@ -1,0 +1,35 @@
+#!/bin/sh
+set -eu
+
+cargo fmt --check
+cargo clippy --workspace --all-targets
+openspec validate --all --strict
+
+# Staged C/H and Python files are checked; board headers are dual CMake/C and must pass clang-format as C.
+cfiles=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '\.(c|h|cc|hh|cpp|hpp)$' || true)
+pfiles=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '\.py$' || true)
+[ -z "$cfiles" ] && [ -z "$pfiles" ] && exit 0
+
+fail=0
+if [ -n "$cfiles" ]; then
+    if out=$(clang-format --dry-run -Werror $cfiles 2>&1); then :; else
+        printf '%s\n' "$out" >&2
+        printf 'staged files fail clang-format:\n' >&2
+        for f in $cfiles; do
+            clang-format --dry-run -Werror "$f" >/dev/null 2>&1 || printf '  %s\n' "$f" >&2
+        done
+        printf 'fix: clang-format -i %s && git add %s\n' "$cfiles" "$cfiles" >&2
+        fail=1
+    fi
+fi
+if [ -n "$pfiles" ]; then
+    if ! command -v ruff >/dev/null 2>&1; then
+        printf 'ruff not found — install with: uv tool install ruff\n' >&2
+        fail=1
+    elif out=$(ruff format --check $pfiles 2>&1); then :; else
+        printf '%s\n' "$out" >&2
+        printf 'fix: ruff format %s && git add %s\n' "$pfiles" "$pfiles" >&2
+        fail=1
+    fi
+fi
+exit $fail

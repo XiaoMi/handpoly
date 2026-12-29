@@ -1,0 +1,21 @@
+[package]
+name = "hand-daemon"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Resident daemon runtime for the HAND PC SDK"
+
+[dependencies]
+hand-contracts = { workspace = true }
+hand-control-link = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+serialport = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+
+[dev-dependencies]
+hand-test-support = { workspace = true }
+
+[lints]
+workspace = true
