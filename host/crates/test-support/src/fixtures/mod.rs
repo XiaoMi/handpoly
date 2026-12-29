@@ -243,10 +243,12 @@ mod tests {
         };
         let expected_executable =
             normalize_path(&fs::canonicalize(fixture).expect("canonical fixture executable"));
-        // The fixture reports `env::current_dir()`, which Windows answers without
-        // the verbatim prefix a canonical scratch path carries, so the expectation
-        // keeps the absolute spelling the child actually reports.
+        #[cfg(windows)]
         let expected_working_directory = normalize_path(&working_directory);
+        #[cfg(not(windows))]
+        let expected_working_directory = normalize_path(
+            &fs::canonicalize(&working_directory).expect("canonical fixture working directory"),
+        );
         let path = "fixture-path-sentinel";
         let mut child = Command::new(fixture)
             .args([

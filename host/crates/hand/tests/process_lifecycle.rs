@@ -637,6 +637,57 @@ fn unwind_cleanup_is_bounded_non_panicking_and_isolated() {
 }
 
 #[test]
+fn released_stand_in_slot_teardown_never_probes_the_next_owner() {
+    let _serial = serial();
+    let a = common::Sandbox::new("released-stand-in-a");
+    let root_a = a.root().to_owned();
+    let mut owned = a.fixture("sleep").arg("30000").spawn().unwrap();
+    owned
+        .wait_stdout(b"sleep", Instant::now() + Duration::from_secs(3))
+        .unwrap();
+    let stand_in = common::ControlStandIn::start(
+        &a,
+        common::ControlAnswer::UnknownMethod,
+        common::ControlAnswer::UnknownMethod,
+    );
+    drop(stand_in);
+
+    let b = common::Sandbox::new("released-stand-in-b");
+    let daemon = b.foreground();
+    let records = common::scratch_root("released-stand-in-records");
+    let stop_record = records.join("stop-entered");
+    let status_record = records.join("status-entered");
+
+    a.shutdown_with(
+        unanswered_stop(&stop_record),
+        unanswered_stop(&status_record),
+    )
+    .expect("a lifecycle without a live slot guard never touches the shared endpoint");
+    assert!(!stop_record.exists(), "no stop request was spawned");
+    assert!(!status_record.exists(), "no status probe was spawned");
+    assert!(
+        owned.try_wait().unwrap().is_some(),
+        "the sandbox's own direct child was still cleaned and reaped"
+    );
+    assert!(!root_a.exists(), "the released sandbox's root was removed");
+    a.shutdown().expect("repeated teardown is idempotent");
+    assert_eq!(
+        b.status()["pid"].as_u64(),
+        Some(u64::from(daemon.id())),
+        "the next slot owner's daemon was not stopped by the released sandbox"
+    );
+    assert_eq!(
+        b.status()["running"],
+        serde_json::json!(true),
+        "the next slot owner's daemon is still answering"
+    );
+
+    b.shutdown().expect("checked test cleanup");
+    std::fs::remove_dir_all(&records).unwrap();
+    println!("released_stand_in_slot_teardown_never_probes_the_next_owner cases=1 released-sandbox-probed=false own-child-reaped=true next-owner-daemon-untouched=true idempotent=true");
+}
+
+#[test]
 fn cross_sandbox_cleanup_preserves_unrelated_process_instance() {
     let _serial = serial();
     let first = common::Sandbox::new("first");
