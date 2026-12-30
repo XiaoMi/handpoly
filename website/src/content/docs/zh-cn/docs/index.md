@@ -5,17 +5,19 @@ description: 安装 hand，连接板卡并发布插件，让编程智能体或 C
 
 **HANDPoly**（Hardware Automation aNd Debugger）在文档和代码仓库中简称为 **HAND**，命令行工具为 `hand`。
 
-HAND 守护进程运行在宿主机上，与 HANDPoly 板卡或 Raspberry Pi Pico 2 通信。两款板卡都支持读取串口日志和 SWD 调试。HANDPoly 板卡还可以控制目标板供电，切换 USB 和 UART 通路。
+HAND 守护进程运行在电脑上，与 HANDPoly 板卡或 Raspberry Pi Pico 2 通信。两款板卡都能读取串口日志，通过 SWD 接口调试和烧录目标板。HANDPoly 板卡还可以控制目标板供电，切换 USB 和 UART 通路。
 
 ## 从这里开始
 
 | 你想做什么 | 前往 |
 | --- | --- |
 | 安装 `hand` 并连接板卡 | [快速开始](/zh-cn/docs/getting-started/) |
-| 让终端与智能体共用一个串口 | [串口通道复用](/zh-cn/docs/guides/channel-multiplexing/) |
-| 保持终端连接的同时烧录目标板 | [端口租借](/zh-cn/docs/guides/port-leasing/) |
-| 查询命令、参数和输出格式 | [CLI 参考](/docs/reference/cli/) |
-| 把目标板接到板卡上 | [硬件](/zh-cn/docs/hardware/) |
+| 核对接口、电平和接线 | [硬件](/zh-cn/docs/hardware/) |
+| 读取日志或让多个终端共用串口 | [查看与共用串口](/zh-cn/docs/guides/channel-multiplexing/#查看串口日志) |
+| 在板卡上调用 MicroPython 函数 | [编写板载控制脚本](/zh-cn/docs/guides/board-scripts/) |
+| 给目标板写入固件 | [烧录与查看串口](/zh-cn/docs/getting-started/flash-and-watch/) |
+| 查询命令、参数和输出格式 | [CLI 参考（英文）](/docs/reference/cli/) |
+| 排查找不到板卡、烧录失败等问题 | [故障排查](/zh-cn/docs/guides/troubleshooting/) |
 | 构建并验证项目 | [参与开发](/zh-cn/docs/contributing/) |
 
 ## HAND 的组成

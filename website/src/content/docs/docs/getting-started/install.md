@@ -1,31 +1,28 @@
 ---
 title: Install hand
-description: Install the hand CLI from source and view the built-in manual.
+description: Get the source from GitHub, install the hand CLI and check its version.
 sidebar:
   order: 2
 ---
 
-Run the following command from the repository root to install `hand`.
+Install Git and the [Rust toolchain](https://rustup.rs/). If you use WSL2, first [choose whether Windows or Linux will access the USB devices](/docs/guides/troubleshooting/#check-usb-access) and install `hand` on that system.
+
+Get the [HANDPoly source](%REPO%). Skip these two lines if you already have a checkout.
+
+```bash
+git clone https://github.com/XiaoMi/handpoly.git
+cd handpoly
+```
+
+From the repository root, install the CLI and check the version.
 
 ```bash
 cargo install --path host/crates/hand --locked
-```
-
-Check the installed version and display the built-in manual.
-
-```bash
 hand --version
-hand --skill
 ```
 
-`hand --skill` prints the complete agent manual to standard output. It runs offline without starting or contacting the daemon, accessing the state directory or communicating with hardware.
+Once you see `hand` and a version number, [connect the board](/docs/getting-started/connect/). You can run `hand --skill` to read the full CLI manual offline.
 
 ## The daemon
 
-Each OS user has a separate HAND daemon. The `hand` client starts it the first time a command needs it. The daemon keeps running after the command exits. It stores its state in `$HOME/.local/state/hand` on Unix and `%LOCALAPPDATA%\hand` on Windows.
-
-```bash
-hand daemon status --json
-```
-
-`hand daemon status` checks the daemon without starting it. If the daemon does not respond, the command reports `running: false` and exits with code `0`.
+`hand` starts its background service on demand. No separate installation is needed. If the service is unreachable, see [Daemon unresponsive](/docs/guides/troubleshooting/#daemon-unresponsive).

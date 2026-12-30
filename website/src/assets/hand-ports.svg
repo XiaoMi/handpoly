@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 470">
+  <style>
+    text { font: 700 21px system-ui,sans-serif; fill: currentColor; text-anchor: middle }
+    path { stroke: currentColor; stroke-width: 2; fill: none }
+    rect { fill: #101d28; stroke: currentColor; stroke-opacity: .65; rx: 8 }
+    circle { fill: currentColor; stroke: #071017; stroke-width: 3 }
+  </style>
+  <g color="#43e4f5">
+    <path d="M206 138 157 89V66"/>
+    <circle cx="206" cy="138" r="7"/>
+    <rect x="116" y="28" width="82" height="38"/>
+    <text x="157" y="55">PC</text>
+    <path d="M144 177 106 139H76V123"/>
+    <circle cx="144" cy="177" r="7"/>
+    <rect x="10" y="85" width="130" height="38"/>
+    <text x="75" y="112">UART VIO</text>
+  </g>
+  <g color="#ffd18d">
+    <path d="M146 302H95L70 277"/>
+    <circle cx="146" cy="302" r="7"/>
+    <rect x="7" y="239" width="105" height="38"/>
+    <text x="59" y="266">12V IN</text>
+    <path d="M171 343H113"/>
+    <circle cx="171" cy="343" r="7"/>
+    <rect x="7" y="324" width="106" height="38"/>
+    <text x="60" y="351">5V IN</text>
+    <path d="M283 343 375 435H406"/>
+    <circle cx="283" cy="343" r="7"/>
+    <rect x="406" y="416" width="117" height="38"/>
+    <text x="464" y="443">ON / OFF</text>
+  </g>
+  <g color="#68e4ac">
+    <path d="M198 379 157 420H133"/>
+    <circle cx="198" cy="379" r="7"/>
+    <rect x="17" y="401" width="116" height="38"/>
+    <text x="75" y="428">5V OUT</text>
+  </g>
+  <g color="#cebaff">
+    <path d="M555 236 602 146V92"/>
+    <circle cx="555" cy="236" r="7"/>
+    <rect x="559" y="54" width="86" height="38"/>
+    <text x="602" y="81">SWD</text>
+  </g>
+</svg>

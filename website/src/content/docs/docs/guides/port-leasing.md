@@ -2,7 +2,7 @@
 title: Port leasing
 description: How hand download reserves a board and what happens to an open terminal during flashing.
 sidebar:
-  order: 3
+  order: 4
 ---
 
 Programmers such as `esptool`, `stm32flash` and `probe-rs` need exclusive access to a serial port or debug probe. `hand download` reserves the board for the duration of the operation. This temporary reservation is called a lease.
@@ -13,10 +13,12 @@ Programmers such as `esptool`, `stm32flash` and `probe-rs` need exclusive access
 2. Resolve the firmware image path to an absolute path and check that it points to an existing, readable regular file.
 3. Run the target's `pre_download` hook on the board.
 4. Run the programmer.
-5. Run the target's `post_download` hook.
+5. Run the target's `post_download` hook only if programming succeeded, including any configured success checks.
 6. Release the lease exactly once, whether the download succeeds or fails.
 
 HAND runs a hook only if the download target specifies it, even when the script defines a function with the expected name.
+
+If the target requires a serial command to enter its bootloader, send it **before** starting `hand download`. Once the programmer holds the channel, `hand channel send` cannot use it.
 
 ## What an open attachment sees
 

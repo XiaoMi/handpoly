@@ -1,12 +1,12 @@
 ---
 title: Guides
-description: Share a serial port between a terminal and an agent, and keep the terminal connected while flashing.
+description: Read logs, edit scripts, share a serial port and diagnose connection or programming failures.
 sidebar:
-  label: Overview
+  label: Find a task
   order: 1
 ---
 
-- [Channel multiplexing](/docs/guides/channel-multiplexing/) explains how to read and send serial data while a terminal is connected.
-- [Port leasing](/docs/guides/port-leasing/) explains how `hand download` gives a programmer exclusive access to a port and when terminal output resumes.
-
-Planned guides cover plugin development, CI runners, power sequencing and SWD workflows.
+- [Read and share a serial port](/docs/guides/channel-multiplexing/) to review logs and use a terminal alongside an agent.
+- [Write board scripts](/docs/guides/board-scripts/) to pass arguments and identify which script ran.
+- [Port leasing](/docs/guides/port-leasing/) explains when flashing pauses terminal output and when it resumes.
+- [Troubleshooting](/docs/guides/troubleshooting/) covers missing boards, silent ports, plugin errors and failed downloads.

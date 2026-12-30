@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 304" font-family="monospace" font-size="18" text-anchor="middle">
+  <rect x=".5" y=".5" width="599" height="303" rx="15" fill="#0c151f" stroke="#344659"/>
+  <g font-weight="bold" fill="#b9c9d8" font-family="system-ui,sans-serif" font-size="17">
+    <text x="103" y="36">PC</text><text x="296" y="36">CLI</text><text x="490" y="36">HAND</text>
+  </g>
+  <g fill="#162531" stroke="#3b5366">
+    <rect x="18" y="54" width="171" height="70" rx="9"/>
+    <rect x="403" y="54" width="174" height="70" rx="9"/>
+    <rect x="403" y="147" width="174" height="55" rx="9"/>
+    <rect x="18" y="227" width="171" height="55" rx="9"/>
+    <path d="M18 215H577" stroke-dasharray="3 6"/>
+    <rect x="403" y="227" width="174" height="55" rx="9" fill="#221f38" stroke="#8874be"/>
+  </g>
+  <g fill="#f4f8fc">
+    <text x="103" y="83">plugin.json</text><text x="103" y="107">actions.py</text>
+    <text x="490" y="82">Flash</text><text x="490" y="107">plugin.pkg</text>
+    <text x="490" y="181">MicroPython</text>
+    <text x="103" y="261">firmware.elf</text>
+    <text x="490" y="261" fill="#cebaff">DUT</text>
+  </g>
+  <g fill="#43e4f5">
+    <text x="296" y="80">hand device setup</text>
+    <path d="M189 95H387V90L401 96.5 387 103V98H189Z"/>
+  </g>
+  <g fill="#68e4ac">
+    <text x="296" y="165">hand call status</text>
+    <path d="M204 180H387V175L401 181.5 387 188V183H204Z"/>
+    <circle cx="204" cy="181.5" r="4"/>
+  </g>
+  <g fill="#cebaff">
+    <text x="296" y="246">hand download</text>
+    <path d="M189 255H387V250L401 256.5 387 263V258H189Z"/>
+    <text x="296" y="279" font-size="16">probe-rs</text>
+  </g>
+</svg>

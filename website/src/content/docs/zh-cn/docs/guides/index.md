@@ -1,12 +1,12 @@
 ---
 title: 指南
-description: 让终端和智能体共用串口，并在烧录时保持终端连接。
+description: 查看日志、修改脚本、共用串口，排查连接和烧录问题。
 sidebar:
-  label: 概览
+  label: 按任务查找
   order: 1
 ---
 
-- [串口通道复用](/zh-cn/docs/guides/channel-multiplexing/)介绍如何在终端保持连接时，通过其他命令读取和发送串口数据。
-- [端口租借](/zh-cn/docs/guides/port-leasing/)介绍 `hand download` 如何让烧录器独占端口，以及终端何时恢复输出。
-
-后续计划补充插件开发、CI 节点配置、上下电时序和 SWD 调试指南。
+- [查看与共用串口](/zh-cn/docs/guides/channel-multiplexing/)——读取日志，让终端和智能体同时使用串口。
+- [编写板载控制脚本](/zh-cn/docs/guides/board-scripts/)——传入参数，确认运行的是哪份脚本。
+- [端口租借](/zh-cn/docs/guides/port-leasing/)——了解烧录时终端为何暂停、何时恢复。
+- [故障排查](/zh-cn/docs/guides/troubleshooting/)——排查设备识别、串口、插件和烧录问题。

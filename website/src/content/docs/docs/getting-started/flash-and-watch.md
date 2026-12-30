@@ -1,29 +1,44 @@
 ---
 title: Flash and watch
-description: Power on the target, flash the firmware and check serial output in the terminal.
+description: Use probe-rs over SWD to flash a separately powered target and verify startup.
 sidebar:
+  label: Flash the target (optional)
   order: 5
 ---
 
-The HANDPoly plugin in this example defines a `power_on` function and a download target named `swd`.
+Use the SWD debug interface to write firmware to the **target**. The target has its own supply, and the starter plugin defines only `status`. Skip `hand call power_on` from the homepage example. To see output without flashing, [read serial logs](/docs/guides/channel-multiplexing/#read-serial-logs).
 
-If you use a Raspberry Pi Pico 2, power the target separately, skip `hand call power_on` and choose a download target that does not use HANDPoly power hooks.
+## Prepare the target and image
+
+1. Get the firmware file (ELF) built for your chip. [Install probe-rs](https://probe.rs/docs/getting-started/installation/) and run `probe-rs --version` to verify the installation.
+2. **Disconnect power.** Check [pin assignments and logic levels](/docs/hardware/) before wiring SWCLK, SWDIO and GND. Use J19 on HANDPoly or GPIO16 (SWCLK) and GPIO17 (SWDIO) on Pico 2. The debug pins must be in `swd` mode.
+3. For startup logs, also connect the target's serial console (UART) to `serial:0`. Join the grounds, leave HANDPoly power outputs disconnected and check the wiring before applying power.
+
+## Add the SWD download target
+
+Work in the project directory for [your first plugin](/docs/getting-started/publish-plugin/).
+
+1. Keep `actions.py` and replace `.hand/plugin.json` with the [SWD configuration example](/docs/reference/plugin-manifest/#swd-configuration-example).
+2. Run `probe-rs chip list` and replace the value after `--chip` with your chip name. If using the console, match `baud_rate` to its baud rate.
+3. Check the configuration. This step does not start the programmer or inspect the image.
 
 ```bash
-# Call a Python function defined in your board's plugin script
-hand call power_on
-
-# Run a declared download target (pre_download -> programmer -> post_download)
-hand download build/firmware.elf --target swd
-
-# Read recent serial output without disturbing any open terminal
-hand channel read serial:0 --tail 8k
-
-# Or attach in raw terminal mode (Ctrl-A Ctrl-C detaches)
-hand channel attach serial:0 --tail 2k --record boot.log
+hand plugin check .hand/plugin.json
 ```
 
-- `hand call` runs the function in the board's persistent REPL session. It interprets each positional argument as a boolean, `null`, a number or a string.
-- `hand download` reserves the board for the programmer. It also reserves a channel if the download target specifies one. The target's `pre_download` and `post_download` hooks run before and after programming, respectively.
-- `hand channel read` leaves the data in the buffer. Repeating the command returns the same bytes if no new data has arrived.
-- `hand channel attach` connects your terminal to the channel. When a programmer takes over the channel, output pauses and the terminal stays connected. Output resumes automatically when the daemon starts capturing data again.
+If `model` matches the published plugin, the new `swd` target works from this directory. [Publish again](/docs/getting-started/publish-plugin/#publish-to-the-board) to apply changes to channel aliases or baud rates.
+
+:::caution[Flashing overwrites target flash memory]
+Connect only the intended board and probe. Verify the chip, supply and image. Replace the example path with the actual ELF file path.
+:::
+
+```bash
+hand download build/firmware.elf --target swd
+```
+
+## Verify startup
+
+If [programming failed](/docs/guides/troubleshooting/#programming-failed), check the error first. After success, reset or power cycle the target as needed.
+
+- With a console, [read the logs](/docs/guides/channel-multiplexing/#read-serial-logs). Look for the new version or a distinct startup message to rule out old buffered data.
+- Without a console, check for a change you expect from the new firmware, such as a new LED blink pattern.
