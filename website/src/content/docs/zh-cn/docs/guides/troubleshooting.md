@@ -14,7 +14,7 @@ hand device list
 hand device status --json
 ```
 
-- **设备列表为空**。确认板卡已刷入对应的 [HAND 固件](/zh-cn/docs/contributing/#固件)，使用 USB 数据线。HANDPoly 连接 `PC` 口。核对[接口](/zh-cn/docs/getting-started/connect/)和 [USB 访问权限](#检查-usb-访问权限)。
+- **设备列表为空**。确认板卡已刷入对应的 [HAND 固件](/zh-cn/docs/getting-started/connect/#刷入-hand-固件)，使用 USB 数据线。HANDPoly 连接 `PC` 口。核对[接口](/zh-cn/docs/getting-started/connect/)和 [USB 访问权限](#检查-usb-访问权限)。
 - **`reachable` 为 `false`**。查看该板卡的 `error` 字段，按提示检查控制口和设备权限。
 - **`channel-not-found`**。用 `hand device list` 核对 `HW_ID`，再用 `hand channel ls` 核对通道名。
 - **`channel-attribution-ambiguous`**。先只接一块板卡重试。若多个串口仍匹配同一通道，`--device` 也无法消除歧义，需检查 USB 枚举和接口配置。

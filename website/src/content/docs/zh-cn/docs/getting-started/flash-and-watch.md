@@ -10,7 +10,7 @@ sidebar:
 
 ## 准备目标板和镜像
 
-1. 准备为目标芯片编译的固件文件（ELF），[安装 probe-rs](https://probe.rs/docs/getting-started/installation/)，运行 `probe-rs --version` 确认安装成功。
+1. 本例需要 `probe-rs` 和为目标芯片编译的 ELF 文件。前面使用的 UF2 文件仅用于 HAND 板卡。
 2. **先断电**，核对[引脚和电平](/zh-cn/docs/hardware/)，连接 SWCLK、SWDIO 和 GND。HANDPoly 使用 J19，[Pico 2](/zh-cn/docs/getting-started/connect/#pico-2-引脚) 使用 GPIO16（SWCLK）和 GPIO17（SWDIO）。调试引脚需处于 `swd` 模式。
 3. 如需启动日志，另将目标板的日志串口（UART）接到 `serial:0`。两板共地，保持 HANDPoly 的供电输出断开，核对接线后再上电。
 
@@ -19,7 +19,7 @@ sidebar:
 在[第一个插件](/zh-cn/docs/getting-started/publish-plugin/)的项目目录中操作。
 
 1. 保留 `actions.py`，把 `.hand/plugin.json` 换成 [SWD 配置示例](/zh-cn/docs/reference/plugin-manifest/#swd-配置示例)。
-2. 用 `probe-rs chip list` 查找实际芯片名，替换 `--chip` 后的值。若接了日志串口，让 `baud_rate` 与其波特率一致。
+2. 将 `--chip` 后的值替换为实际的目标芯片名。若接了日志串口，让 `baud_rate` 与其波特率一致。
 3. 校验配置。这一步不会运行烧录器或检查镜像。
 
 ```bash

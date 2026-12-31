@@ -5,7 +5,24 @@ sidebar:
   order: 3
 ---
 
-第一次连接时，只接一块 HAND 板卡，暂时不要接目标板。使用 Raspberry Pi Pico 2 时，直接查看 [Pico 2 引脚](#pico-2-引脚)。
+第一次连接时，只接一块 HAND 板卡，暂时不要接目标板。已刷入 HAND 固件的用户可直接查看 [HANDPoly 接口](#认清-handpoly-的接口)或 [Pico 2 引脚](#pico-2-引脚)。
+
+## 刷入 HAND 固件
+
+按 **HAND 板卡**型号选择 UF2 文件。若 [GitHub Releases](%REPO%/releases) 中没有对应的预编译固件，可[从源码构建](/zh-cn/docs/contributing/#固件)。
+
+| HAND 板卡 | 固件文件 |
+| --- | --- |
+| HANDPoly | `hand-fw-hand_rp2354b.uf2` |
+| Raspberry Pi Pico 2 | `hand-fw-pico2.uf2` |
+
+刷写会替换板卡上的原有程序，请先备份需要保留的数据。
+
+1. 让板卡进入 BOOTSEL 模式。
+   - **Pico 2** — 按住 BOOTSEL 键，接入 Micro USB 数据线后松开。
+   - **HANDPoly** — 接好 [PC 口和电源](#认清-handpoly-的接口)，按对应板卡版本的说明进入 BOOTSEL 模式。
+2. 将对应的 `.uf2` 文件复制到电脑上新出现的 USB 磁盘。写入期间保持连接，不要断电。
+3. 等待磁盘消失、板卡重启后，[检查连接](#检查连接)。
 
 ## 认清 HANDPoly 的接口
 

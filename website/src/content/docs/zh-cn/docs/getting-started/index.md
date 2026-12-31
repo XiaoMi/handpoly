@@ -10,8 +10,8 @@ sidebar:
 
 ## 前置条件
 
-- 一台运行 Linux、Windows 10 1809 及以上版本或 macOS 的电脑，装有 Git 和 [Rust](https://rustup.rs/)。
-- 已刷入 [HAND 固件](/zh-cn/docs/contributing/#固件)的 HANDPoly 或 Raspberry Pi Pico 2，以及 USB 数据线。
+- 一台运行 Linux、Windows 10 1809 及以上版本或 macOS 的电脑。
+- 一块 HANDPoly 或 Raspberry Pi Pico 2，以及一根 USB 数据线。新板卡可在第二步[刷入 HAND 固件](/zh-cn/docs/getting-started/connect/#刷入-hand-固件)。
 
 ## 四个步骤
 

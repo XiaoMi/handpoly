@@ -10,7 +10,7 @@ Use the SWD debug interface to write firmware to the **target**. The target has 
 
 ## Prepare the target and image
 
-1. Get the firmware file (ELF) built for your chip. [Install probe-rs](https://probe.rs/docs/getting-started/installation/) and run `probe-rs --version` to verify the installation.
+1. This example requires `probe-rs` and an ELF file built for the target chip. The UF2 file is for the HAND board only.
 2. **Disconnect power.** Check [pin assignments and logic levels](/docs/hardware/) before wiring SWCLK, SWDIO and GND. Use J19 on HANDPoly or GPIO16 (SWCLK) and GPIO17 (SWDIO) on [Pico 2](/docs/getting-started/connect/#pico-2-pinout). The debug pins must be in `swd` mode.
 3. For startup logs, also connect the target's serial console (UART) to `serial:0`. Join the grounds, leave HANDPoly power outputs disconnected and check the wiring before applying power.
 
@@ -19,7 +19,7 @@ Use the SWD debug interface to write firmware to the **target**. The target has 
 Work in the project directory for [your first plugin](/docs/getting-started/publish-plugin/).
 
 1. Keep `actions.py` and replace `.hand/plugin.json` with the [SWD configuration example](/docs/reference/plugin-manifest/#swd-configuration-example).
-2. Run `probe-rs chip list` and replace the value after `--chip` with your chip name. If using the console, match `baud_rate` to its baud rate.
+2. Replace the value after `--chip` with the name of your target chip. If using the console, match `baud_rate` to its baud rate.
 3. Check the configuration. This step does not start the programmer or inspect the image.
 
 ```bash

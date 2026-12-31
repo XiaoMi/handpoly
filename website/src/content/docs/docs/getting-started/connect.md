@@ -5,7 +5,24 @@ sidebar:
   order: 3
 ---
 
-Start with one HAND board and leave the target disconnected. For Raspberry Pi Pico 2, skip to the [Pico 2 pinout](#pico-2-pinout).
+Start with one HAND board and leave the target disconnected. If it already runs HAND firmware, skip to the [HANDPoly connectors](#identify-the-handpoly-connectors) or [Pico 2 pinout](#pico-2-pinout).
+
+## Flash the HAND firmware
+
+Use the UF2 for your **HAND board**. If [GitHub Releases](%REPO%/releases) has no matching prebuilt UF2, [build it from source](/docs/contributing/#firmware).
+
+| HAND board | Firmware file |
+| --- | --- |
+| HANDPoly | `hand-fw-hand_rp2354b.uf2` |
+| Raspberry Pi Pico 2 | `hand-fw-pico2.uf2` |
+
+Flashing replaces the program on the board. Back up any data you need first.
+
+1. Enter BOOTSEL mode.
+   - **Pico 2** — Hold BOOTSEL while connecting the Micro USB data cable, then release the button.
+   - **HANDPoly** — Connect the [PC port and power supply](#identify-the-handpoly-connectors) and follow the BOOTSEL procedure for your board revision.
+2. Copy the matching `.uf2` file to the USB drive that appears. Keep the board connected while it writes the firmware.
+3. Wait for the drive to disappear and the board to restart, then [check the connection](#check-the-connection).
 
 ## Identify the HANDPoly connectors
 

@@ -14,7 +14,7 @@ hand device list
 hand device status --json
 ```
 
-- **Empty device list.** Check the [HAND firmware](/docs/contributing/#firmware) for your board and use a USB data cable. On HANDPoly, use the `PC` port. Check the [connectors](/docs/getting-started/connect/) and [USB permissions](#check-usb-access).
+- **Empty device list.** Check the [HAND firmware](/docs/getting-started/connect/#flash-the-hand-firmware) for your board and use a USB data cable. On HANDPoly, use the `PC` port. Check the [connectors](/docs/getting-started/connect/) and [USB permissions](#check-usb-access).
 - **`reachable` is `false`.** Read the board's `error` field and check the control port and device permissions.
 - **`channel-not-found`.** Check `HW_ID` with `hand device list` and the channel name with `hand channel ls`.
 - **`channel-attribution-ambiguous`.** Try one board first. If several ports still match the same channel, `--device` cannot resolve the ambiguity. Check USB enumeration and interface settings.

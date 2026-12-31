@@ -10,8 +10,8 @@ Your computer runs `hand`. The **HAND board** controls and debugs a separate boa
 
 ## Prerequisites
 
-- A computer running Linux, Windows 10 1809 or later, or macOS, with Git and [Rust](https://rustup.rs/) installed.
-- A HANDPoly board or Raspberry Pi Pico 2 running [HAND firmware](/docs/contributing/#firmware) and a matching USB data cable.
+- A computer running Linux, Windows 10 1809 or later, or macOS.
+- A HANDPoly board or Raspberry Pi Pico 2 and a USB data cable. For a new board, [flash the HAND firmware](/docs/getting-started/connect/#flash-the-hand-firmware) in step 2.
 
 ## The four steps
 
