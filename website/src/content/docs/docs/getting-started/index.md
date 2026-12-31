@@ -1,22 +1,23 @@
 ---
 title: Getting started
-description: Install hand, connect a board, publish a plugin and flash your target.
+description: Install hand, connect a board and read its identifier with your first plugin.
 sidebar:
-  label: Overview
+  label: What you need
   order: 1
 ---
 
+Your computer runs `hand`. The **HAND board** controls and debugs a separate board called the **target**. You only need the computer and the HAND board for the first three steps.
+
 ## Prerequisites
 
-- A board running [HAND firmware](/docs/contributing/#firmware) and a USB data cable. Use USB-C for HANDPoly or Micro USB for [Raspberry Pi Pico 2](/docs/hardware/#raspberry-pi-pico-2).
-- A host running Linux, Windows 10 1809 or later, or macOS.
-- The Rust toolchain to build and install `hand` from source.
+- A computer running Linux, Windows 10 1809 or later, or macOS.
+- A HANDPoly board or Raspberry Pi Pico 2 and a USB data cable. For a new board, [flash the HAND firmware](/docs/getting-started/connect/#flash-the-hand-firmware) in step 2.
 
 ## The four steps
 
-1. [Install `hand` from source](/docs/getting-started/install/) and view the built-in manual.
-2. [Connect the board](/docs/getting-started/connect/) and find its hardware ID.
-3. [Publish your product plugin](/docs/getting-started/publish-plugin/) to the board's flash.
-4. [Flash the target and watch the console](/docs/getting-started/flash-and-watch/). The example uses HANDPoly to power the target.
+1. [Install hand](/docs/getting-started/install/) and check its version.
+2. [Connect the board](/docs/getting-started/connect/) and copy its hardware ID.
+3. [Publish your first plugin](/docs/getting-started/publish-plugin/) and call `status` to read the board identifier. **This completes the basic setup.**
+4. **Optional.** Once you have a target and its firmware, [flash it and verify startup](/docs/getting-started/flash-and-watch/).
 
-The daemon starts on demand. You don't need to install a separate service.
+Only need [serial logs](/docs/guides/channel-multiplexing/#read-serial-logs)? After step 2 you can wire the console and read its output.

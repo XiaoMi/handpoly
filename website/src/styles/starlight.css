@@ -232,7 +232,8 @@ main:lang(zh) :is(h1#_top, h2, h3) {
 	border-bottom: 0;
 }
 
-.sl-markdown-content:has(#raspberry-pi-pico-2) td:first-child code {
+.sl-markdown-content:has(#raspberry-pi-pico-2) td:first-child code,
+.sl-markdown-content .hand-port-map ~ table td:first-child code {
 	white-space: nowrap;
 }
 
@@ -254,4 +255,30 @@ main:lang(zh) :is(h1#_top, h2, h3) {
 		min-width: 8rem;
 	}
 
+}
+
+/* Both label overlays use the same aspect ratio as their 1980 × 1410 board renders. */
+.sl-markdown-content .hand-port-map {
+	position: relative;
+	margin-inline: 0;
+	background: var(--bg);
+	border: 1px solid var(--line-strong);
+	border-radius: 0.875rem;
+}
+
+.hand-port-map img {
+	display: block;
+	width: 100%;
+}
+
+.hand-port-map::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: url('../assets/hand-ports.svg') center / contain no-repeat;
+	pointer-events: none;
+}
+
+.hand-port-map.pico-2::after {
+	background-image: url('../assets/pico-2-ports.svg');
 }
