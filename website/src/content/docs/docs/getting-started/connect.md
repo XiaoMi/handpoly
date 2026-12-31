@@ -5,7 +5,7 @@ sidebar:
   order: 3
 ---
 
-Start with one HAND board and leave the target disconnected. For Raspberry Pi Pico 2, connect a Micro USB data cable to the computer and skip to [Check the connection](#check-the-connection).
+Start with one HAND board and leave the target disconnected. For Raspberry Pi Pico 2, skip to the [Pico 2 pinout](#pico-2-pinout).
 
 ## Identify the HANDPoly connectors
 
@@ -24,7 +24,29 @@ Start with one HAND board and leave the target disconnected. For Raspberry Pi Pi
 | `5V OUT` | Switched power for the target. It shares the `5v` rail switch. Never plug a power adapter into this output. |
 | `12V IN` | DC input for the 12 V output. It cannot replace `5V IN`. |
 
-Check [UART levels and wiring](/docs/hardware/#uart-wiring-and-logic-levels) before connecting a target. The `SWD` header in the diagram is for debugging and flashing.
+Check [UART levels and wiring](/docs/hardware/#uart-wiring-and-logic-levels) before connecting a target. The `SWD` header in the diagram is for debugging and flashing. Once HANDPoly is connected, [check the connection](#check-the-connection).
+
+## Pico 2 pinout
+
+Connect Pico 2 to your computer with a Micro USB data cable. This is all you need to [check the connection](#check-the-connection).
+
+<figure class="hand-port-map pico-2">
+
+![Pico 2 viewed from above with Micro USB at the top right. GP4 and GP5 on the upper row carry serial data. GP16 and GP17 on the lower row debug the target. Each pair has an adjacent GND pin.](/images/pico-2.webp)
+
+</figure>
+
+The number after `GP` identifies the GPIO. Physical pin numbers appear in parentheses. Disconnect power and check logic levels before wiring. Power the target separately.
+
+| Pico 2 | Target wiring |
+| --- | --- |
+| `GP4` (6) | Connect TX to target RX to send commands. |
+| `GP5` (7) | Connect RX to target TX to read logs. |
+| `GP16` (21) | Connect to SWCLK for the debug clock. |
+| `GP17` (22) | Connect to SWDIO for debug data. |
+| `GND` (8/23) | Connect either pin to target GND for a common ground. |
+
+**Use GP16 and GP17 to debug the target.** The three pads marked `DEBUG` at the end of the board are for debugging Pico 2 itself. GP16 and GP17 default to SWD and can [switch to UART0](/docs/hardware/#raspberry-pi-pico-2) without interrupting the console on GP4 and GP5.
 
 ## Check the connection
 

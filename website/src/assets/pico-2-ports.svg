@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 470">
+  <style>
+    text { font: 700 22px system-ui,sans-serif; fill: currentColor; text-anchor: middle }
+    path { stroke: currentColor; stroke-width: 2; fill: none; stroke-linejoin: round }
+    rect { fill: #101d28; stroke: currentColor; stroke-opacity: .65; rx: 8 }
+    circle { fill: currentColor; stroke: #071017; stroke-width: 3 }
+  </style>
+  <g color="#43e4f5">
+    <path d="M381 131V57"/>
+    <circle cx="381" cy="131" r="7"/>
+    <rect x="322" y="17" width="118" height="40"/>
+    <text x="381" y="45">GP4 TX</text>
+    <path d="M359 139V119L296 56H263"/>
+    <circle cx="359" cy="139" r="7"/>
+    <rect x="145" y="36" width="118" height="40"/>
+    <text x="204" y="64">GP5 RX</text>
+  </g>
+  <g color="#cebaff">
+    <path d="M140 375V414"/>
+    <circle cx="140" cy="375" r="7"/>
+    <rect x="28" y="414" width="180" height="40"/>
+    <text x="118" y="442">GP16 SWCLK</text>
+    <path d="M167 364 210 407H248"/>
+    <circle cx="167" cy="364" r="7"/>
+    <rect x="248" y="387" width="180" height="40"/>
+    <text x="338" y="415">GP17 SWDIO</text>
+  </g>
+  <g color="#ffd18d">
+    <path d="M337 148 301 112H192"/>
+    <circle cx="337" cy="148" r="7"/>
+    <rect x="112" y="92" width="80" height="40"/>
+    <text x="152" y="120">GND</text>
+    <path d="M194 353 211 370H348L381 337H431"/>
+    <circle cx="194" cy="353" r="7"/>
+    <rect x="431" y="317" width="80" height="40"/>
+    <text x="471" y="345">GND</text>
+  </g>
+  <g color="#68e4ac">
+    <path d="M540 116 561 95V57"/>
+    <circle cx="540" cy="116" r="7"/>
+    <rect x="488" y="17" width="146" height="40"/>
+    <text x="561" y="45">Micro USB</text>
+  </g>
+</svg>

@@ -11,7 +11,7 @@ Use the SWD debug interface to write firmware to the **target**. The target has 
 ## Prepare the target and image
 
 1. Get the firmware file (ELF) built for your chip. [Install probe-rs](https://probe.rs/docs/getting-started/installation/) and run `probe-rs --version` to verify the installation.
-2. **Disconnect power.** Check [pin assignments and logic levels](/docs/hardware/) before wiring SWCLK, SWDIO and GND. Use J19 on HANDPoly or GPIO16 (SWCLK) and GPIO17 (SWDIO) on Pico 2. The debug pins must be in `swd` mode.
+2. **Disconnect power.** Check [pin assignments and logic levels](/docs/hardware/) before wiring SWCLK, SWDIO and GND. Use J19 on HANDPoly or GPIO16 (SWCLK) and GPIO17 (SWDIO) on [Pico 2](/docs/getting-started/connect/#pico-2-pinout). The debug pins must be in `swd` mode.
 3. For startup logs, also connect the target's serial console (UART) to `serial:0`. Join the grounds, leave HANDPoly power outputs disconnected and check the wiring before applying power.
 
 ## Add the SWD download target

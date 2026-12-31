@@ -11,7 +11,7 @@ sidebar:
 ## 准备目标板和镜像
 
 1. 准备为目标芯片编译的固件文件（ELF），[安装 probe-rs](https://probe.rs/docs/getting-started/installation/)，运行 `probe-rs --version` 确认安装成功。
-2. **先断电**，核对[引脚和电平](/zh-cn/docs/hardware/)，连接 SWCLK、SWDIO 和 GND。HANDPoly 使用 J19，Pico 2 使用 GPIO16（SWCLK）和 GPIO17（SWDIO）。调试引脚需处于 `swd` 模式。
+2. **先断电**，核对[引脚和电平](/zh-cn/docs/hardware/)，连接 SWCLK、SWDIO 和 GND。HANDPoly 使用 J19，[Pico 2](/zh-cn/docs/getting-started/connect/#pico-2-引脚) 使用 GPIO16（SWCLK）和 GPIO17（SWDIO）。调试引脚需处于 `swd` 模式。
 3. 如需启动日志，另将目标板的日志串口（UART）接到 `serial:0`。两板共地，保持 HANDPoly 的供电输出断开，核对接线后再上电。
 
 ## 添加 SWD 烧录目标

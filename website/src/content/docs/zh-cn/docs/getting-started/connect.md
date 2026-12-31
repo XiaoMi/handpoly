@@ -5,7 +5,7 @@ sidebar:
   order: 3
 ---
 
-第一次连接时，只接一块 HAND 板卡，暂时不要接目标板。使用 Raspberry Pi Pico 2 时，用 Micro USB 数据线连接电脑，直接跳到[检查连接](#检查连接)。
+第一次连接时，只接一块 HAND 板卡，暂时不要接目标板。使用 Raspberry Pi Pico 2 时，直接查看 [Pico 2 引脚](#pico-2-引脚)。
 
 ## 认清 HANDPoly 的接口
 
@@ -24,7 +24,29 @@ sidebar:
 | `5V OUT` | 给目标板供电的受控输出。它与 `5v` 电源轨共用开关，切勿接入电源适配器。 |
 | `12V IN` | 给 12 V 输出供电的直流输入。不能用它替代 `5V IN`。 |
 
-接目标板前，先确认[串口电平和接线](/zh-cn/docs/hardware/#uart-接线与电平)。图中的 `SWD` 接口用于调试和烧录。
+接目标板前，先确认[串口电平和接线](/zh-cn/docs/hardware/#uart-接线与电平)。图中的 `SWD` 接口用于调试和烧录。接好 HANDPoly 后，跳到[检查连接](#检查连接)。
+
+## Pico 2 引脚
+
+用 Micro USB 数据线将 Pico 2 连接到电脑。首次[检查连接](#检查连接)只需这根线。
+
+<figure class="hand-port-map pico-2">
+
+![Pico 2 正面，Micro USB 在右上方。上排 GP4、GP5 用于串口，下排 GP16、GP17 用于调试目标板，两组旁边各有一个 GND。](/images/pico-2.webp)
+
+</figure>
+
+图中 `GP` 后的数字是 GPIO 编号，表中括号内是物理脚号。接线前请断电，确认两端电平兼容。目标板需独立供电。
+
+| Pico 2 | 目标板接线 |
+| --- | --- |
+| `GP4`（6） | 串口 TX 接目标板 RX，用于发送命令。 |
+| `GP5`（7） | 串口 RX 接目标板 TX，用于读取日志。 |
+| `GP16`（21） | 接 SWCLK，提供调试时钟。 |
+| `GP17`（22） | 接 SWDIO，传输调试数据。 |
+| `GND`（8/23） | 任选一脚接目标板 GND，确保两板共地。 |
+
+**调试目标板时请接 GP16 和 GP17。** 板端标有 `DEBUG` 的三个焊盘用于调试 Pico 2 自身。GP16 和 GP17 默认用于 SWD，也可[切换为 UART0](/zh-cn/docs/hardware/#raspberry-pi-pico-2)，不影响 GP4 和 GP5 上的日志串口。
 
 ## 检查连接
 

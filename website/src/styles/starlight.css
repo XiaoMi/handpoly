@@ -257,7 +257,7 @@ main:lang(zh) :is(h1#_top, h2, h3) {
 
 }
 
-/* Keep the connector labels aligned with the original 1980 × 1410 board render. */
+/* Both label overlays use the same aspect ratio as their 1980 × 1410 board renders. */
 .sl-markdown-content .hand-port-map {
 	position: relative;
 	margin-inline: 0;
@@ -277,4 +277,8 @@ main:lang(zh) :is(h1#_top, h2, h3) {
 	inset: 0;
 	background: url('../assets/hand-ports.svg') center / contain no-repeat;
 	pointer-events: none;
+}
+
+.hand-port-map.pico-2::after {
+	background-image: url('../assets/pico-2-ports.svg');
 }

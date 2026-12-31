@@ -48,7 +48,7 @@ When the HANDPoly board powers up, all power switches are off and the USB and UA
 
 ## Raspberry Pi Pico 2
 
-With the `pico2` firmware, the RP2350A provides three channels over Micro USB. Pico 2 has no switched power outputs or USB/UART muxes. Use a separate power supply for the target.
+With the `pico2` firmware, the RP2350A provides three channels over Micro USB. Pico 2 has no switched power outputs or USB/UART muxes. Power the target separately. See the [Pico 2 pinout and physical pin numbers](/docs/getting-started/connect/#pico-2-pinout) for wiring.
 
 | Channel | Function and pins |
 | --- | --- |

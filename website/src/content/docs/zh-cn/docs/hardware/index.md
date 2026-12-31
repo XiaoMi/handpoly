@@ -48,7 +48,7 @@ HANDPoly 板卡上电时，所有电源开关默认关闭，USB 和 UART 通路�
 
 ## Raspberry Pi Pico 2
 
-刷入 `pico2` 固件后，RP2350A 通过 Micro USB 提供三个通道。Pico 2 没有受控电源输出和 USB/UART 切换开关。请为目标板单独供电。
+刷入 `pico2` 固件后，RP2350A 通过 Micro USB 提供三个通道。Pico 2 没有受控电源输出和 USB/UART 切换开关。请为目标板单独供电。接线时可对照 [Pico 2 引脚图和物理脚号](/zh-cn/docs/getting-started/connect/#pico-2-引脚)。
 
 | 通道 | 功能与引脚 |
 | --- | --- |
